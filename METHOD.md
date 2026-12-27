@@ -131,10 +131,11 @@ Next step: the same questions on tracking data with running speed.
 
 ## How AI was used and checked
 
-**In the project (optional; the model suggests and describes, Python calculates).**
+**In the project (optional; the model describes, Python calculates).**
 
-- *Hypotheses.* Before `method-v1`, `claude-sonnet-5-6` got only column names and definitions, no values, names or results, and proposed 3 hypotheses ([`examples/hypotheses.json`](examples/hypotheses.json)). Code rejects unknown columns and pairs linked by definition, and tests them with a Spearman correlation and Holm correction. None of the 3 passed in the Premier League, so none was tested on La Liga.
 - *Summary.* After the La Liga run the model got only [`results/facts.json`](results/facts.json). Code rejects a text over 120 words, with a number that is not in that file, or mentioning age, price, injuries or physical data. It cannot tell whether a correct number is attached to the right statement, so read the [example](examples/ai_output.md) as a summary, not as a result.
+
+An early version also asked an AI model for three hypotheses; none was confirmed on the Premier League, so that step was removed.
 
 The findings page uses no AI: each verdict has a fixed sentence and the code picks it.
 

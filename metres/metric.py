@@ -1,4 +1,4 @@
-"""Q1 to Q4, time to shot, extra checks and the hypothesis test, all in pandas and numpy.
+"""Q1 to Q4, time to shot and extra checks, all in pandas and numpy.
 
 Every bootstrap works on per-match sums: a matrix of match weights `W` (the first row counts each
 match once and gives the estimate, the other rows are resamples of whole matches) times a table
@@ -10,13 +10,11 @@ import subprocess
 
 import numpy as np
 import pandas as pd
-from scipy import stats
 from sqlalchemy import Engine, text
 
 from metres import charts, load
 
 RESULTS_DIR = load.ROOT / "results"
-HYPOTHESES_FILE = load.ROOT / "examples" / "hypotheses.json"
 METHOD_TAG = "method-v1"
 
 RESAMPLES = 300
@@ -485,7 +483,7 @@ def time_to_shot(df: pd.DataFrame, shots: pd.DataFrame) -> dict:
     }
 
 
-# ---- extra checks and the hypothesis test ----
+# ---- extra checks ----
 
 
 def extra_checks(df: pd.DataFrame) -> dict:
@@ -511,61 +509,6 @@ def extra_checks(df: pd.DataFrame) -> dict:
         "players": len(both),
     }
     return result
-
-
-def player_columns(df: pd.DataFrame, players: pd.DataFrame) -> pd.DataFrame:
-    """The columns a hypothesis may use, for players with 500 CM receptions."""
-    cm = df[df["group"] == "CM"].assign(wide=(df["zone"] // 2) % 3 != 1)
-    columns = cm.groupby(["player_id", "team_id"]).agg(
-        receptions=("match_id", "size"),
-        matches=("match_id", "nunique"),
-        pressed_share=("pressed", "mean"),
-        mean_x=("x", "mean"),
-        wide_share=("wide", "mean"),
-        xg_rate=("xg_30_kept", "mean"),
-        indirect_15=("indirect_15", "mean"),
-    )
-    columns["receptions_per_match"] = columns["receptions"] / columns["matches"]
-    # Q1 values are league mean + edge, so they rank players exactly as the edge does
-    edges = players.set_index(["player_id", "team_id"])[TRAITS]
-    return columns.join(edges, how="inner")
-
-
-def holm(p_values: list[float]) -> list[float]:
-    order = np.argsort(p_values)
-    adjusted = np.empty(len(p_values))
-    highest = 0
-    for rank, i in enumerate(order):
-        highest = max(highest, min(1, (len(p_values) - rank) * p_values[i]))
-        adjusted[i] = highest
-    return adjusted.tolist()
-
-
-def test_hypotheses(columns: pd.DataFrame, hypotheses: list[dict]) -> list[dict]:
-    results = []
-    for h in hypotheses:
-        pair = columns[[h["x"], h["y"]]].dropna()
-        rho, p = stats.spearmanr(pair[h["x"]], pair[h["y"]])
-        results.append({**h, "players": len(pair), "rho": float(rho), "p": float(p)})
-    for result, adjusted in zip(results, holm([r["p"] for r in results]), strict=True):
-        predicted = result["rho"] > 0 if result["direction"] == "+" else result["rho"] < 0
-        result["p_adjusted"] = adjusted
-        result["passed"] = bool(predicted and adjusted < 0.05)
-    return results
-
-
-def hypotheses_for(league: str, leagues: dict) -> list[dict]:
-    """All of them on `dev`; elsewhere only those that passed on `dev`."""
-    if not HYPOTHESES_FILE.exists():
-        return []
-    if leagues[league].get("role") == "dev":
-        return json.loads(HYPOTHESES_FILE.read_text(encoding="utf-8"))["hypotheses"]
-    dev = next(key for key, settings in leagues.items() if settings.get("role") == "dev")
-    path = RESULTS_DIR / f"{dev}_summary.json"
-    if not path.exists():
-        raise load.LoadError(f"Run the dev league first: python -m metres run --league {dev}")
-    tested = json.loads(path.read_text(encoding="utf-8"))["hypotheses"]
-    return [{k: h[k] for k in ("x", "y", "direction", "reason")} for h in tested if h["passed"]]
 
 
 # ---- the run command ----
@@ -599,7 +542,6 @@ def facts(summary: dict) -> dict:
         "q3_xg": summary["q3"]["verdicts"],
         "q3_check_losses_as_zero_xg": summary["q3"]["check_losses_as_zero"],
         "q3_disagreements": summary["q3"]["disagreements"],
-        "hypotheses_tested": len(summary["hypotheses"]),
     }
 
 
@@ -645,14 +587,12 @@ def plain(value):
 
 
 def run(league: str, engine: Engine | None = None) -> str:
-    leagues = load.read_leagues()
     settings = load.read_leagues(league)[league]
     summary_path = RESULTS_DIR / f"{league}_summary.json"
     if settings.get("role") == "holdout" and not summary_path.exists() and not method_tagged():
         raise load.LoadError(
             f"{league} is the holdout league: commit the method and tag it {METHOD_TAG} first."
         )
-    hypotheses = hypotheses_for(league, leagues)
 
     rows, shots, names = read_league(engine or load.connect(), league)
     if rows.empty:
@@ -669,9 +609,6 @@ def run(league: str, engine: Engine | None = None) -> str:
         "q3": question_3(df),
         "q4": question_4(df),
         "time_to_shot": time_to_shot(df, shots),
-        "hypotheses": test_hypotheses(player_columns(df, players), hypotheses)
-        if hypotheses
-        else [],
     }
     if settings.get("role") == "dev":
         summary["extra_checks"] = extra_checks(df)
@@ -695,6 +632,6 @@ def run(league: str, engine: Engine | None = None) -> str:
     )
     return (
         f"Ran {settings['name']}: {len(players)} midfielders, "
-        f"{len(summary['hypotheses'])} hypotheses tested, wrote results/{league}_players.csv "
+        f"wrote results/{league}_players.csv "
         f"and results/{league}_summary.json. Next: {next_step}"
     )

@@ -1002,41 +1002,6 @@
    "60": 94.3254
   }
  },
- "hypotheses": [
-  {
-   "x": "pressed_share",
-   "y": "release_time",
-   "direction": "-",
-   "reason": "Midfielders who often receive with an opponent on them learn to move the ball on quickly to avoid being tackled.",
-   "players": 50,
-   "rho": -0.182,
-   "p": 0.2058,
-   "p_adjusted": 0.2907,
-   "passed": false
-  },
-  {
-   "x": "receptions_per_match",
-   "y": "lost",
-   "direction": "-",
-   "reason": "Teammates keep feeding the midfielders who are secure on the ball, so high-volume receivers should lose it less often.",
-   "players": 50,
-   "rho": 0.2089,
-   "p": 0.1454,
-   "p_adjusted": 0.2907,
-   "passed": false
-  },
-  {
-   "x": "mean_x",
-   "y": "pressed_share",
-   "direction": "+",
-   "reason": "Midfielders who receive higher up the pitch play between crowded defensive lines, where opponents close them down more than in deep build-up areas.",
-   "players": 50,
-   "rho": 0.2581,
-   "p": 0.0703,
-   "p_adjusted": 0.211,
-   "passed": false
-  }
- ],
  "extra_checks": {
   "xg_15": {
    "correlation": 0.0371,

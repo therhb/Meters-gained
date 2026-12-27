@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from metres import ai, load, metric
+from metres import load, metric
 
 
 def rows(n, **columns):
@@ -183,30 +183,11 @@ def test_rules_fixed_in_advance():
     assert metric.comparison(np.array([1.0, -1, 2]))["verdict"] == "no detectable difference"
 
 
-def test_hypotheses_use_holm_and_the_predicted_direction():
-    assert metric.holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
-    columns = pd.DataFrame({"mean_x": np.arange(30.0), "wide_share": np.arange(30.0)})
-    up = {"x": "mean_x", "y": "wide_share", "direction": "+"}
-    results = metric.test_hypotheses(columns, [up, {**up, "direction": "-"}])
-    assert [r["passed"] for r in results] == [True, False]
-
-
 def test_holdout_waits_for_the_tag(monkeypatch, tmp_path):
     monkeypatch.setattr(metric, "RESULTS_DIR", tmp_path)
     monkeypatch.setattr(metric, "method_tagged", lambda: False)
     with pytest.raises(load.LoadError, match="method-v1"):
         metric.run("la-liga")
-
-
-def test_every_hypothesis_column_can_be_tested(noise):
-    players, _ = metric.question_1(noise, names(noise))
-    columns = metric.player_columns(noise, players)
-    assert set(ai.COLUMNS) <= set(columns.columns)
-    pairs = [("pressed_share", "lost"), ("mean_x", "direct_m"), ("wide_share", "release_time")]
-    hypotheses = [{"x": x, "y": y, "direction": "+", "reason": ""} for x, y in pairs]
-    results = metric.test_hypotheses(columns, ai.validate(hypotheses))
-    assert [r["players"] for r in results] == [40, 40, 40]
-    assert all(0 <= r["p"] <= r["p_adjusted"] <= 1 for r in results)
 
 
 def test_holdout_run_writes_every_file(monkeypatch, tmp_path):
@@ -215,7 +196,6 @@ def test_holdout_run_writes_every_file(monkeypatch, tmp_path):
     shots.loc[::9, "shot_after"] = 12.0
     monkeypatch.setattr(metric, "read_league", lambda *_: (raw, shots, names(raw)))
     monkeypatch.setattr(metric, "RESULTS_DIR", tmp_path)
-    monkeypatch.setattr(metric, "HYPOTHESES_FILE", tmp_path / "none.json")
     monkeypatch.setattr(metric, "method_tagged", lambda: True)
     metric.run("la-liga", engine=object())
     assert sorted(p.name for p in tmp_path.iterdir()) == [

@@ -36,7 +36,7 @@ To run the same analysis on another league, add it to [`leagues.toml`](leagues.t
 
 ## Optional AI step
 
-An AI model can suggest ideas to test and write a short summary, while the code does all calculations and checks every number in the text. The project works without it; see a real [example output](examples/ai_output.md).
+An AI model can write a short summary of the results, while the code does all calculations and checks every number in the text. The project works without it; see a real [example output](examples/ai_output.md).
 
 ## Data
 

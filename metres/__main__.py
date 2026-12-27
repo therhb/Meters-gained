@@ -28,9 +28,9 @@ def main(argv: list[str] | None = None) -> None:
     page_parser = commands.add_parser("findings", help="build the findings page")
     page_parser.add_argument("--league", help="default: the holdout league")
     ai_parser = commands.add_parser("ai", help="optional AI step")
-    ai_parser.add_argument("action", choices=["propose", "summary"])
+    ai_parser.add_argument("action", choices=["summary"])
     ai_parser.add_argument(
-        "--save-example", action="store_true", help="summary: also write examples/ai_output.md"
+        "--save-example", action="store_true", help="also write examples/ai_output.md"
     )
     args = parser.parse_args(argv)
 
@@ -42,8 +42,6 @@ def main(argv: list[str] | None = None) -> None:
             print(metric.run(args.league))
         elif args.command == "findings":
             print(findings.build(args.league))
-        elif args.action == "propose":
-            print(ai.propose())
         else:
             print(ai.summarise(args.save_example))
     except load.LoadError as error:
