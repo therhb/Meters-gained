@@ -208,7 +208,6 @@ def test_holdout_run_writes_every_file(monkeypatch, tmp_path):
     monkeypatch.setattr(metric, "method_tagged", lambda: True)
     metric.run("la-liga", engine=object())
     assert sorted(p.name for p in tmp_path.iterdir()) == [
-        "facts.json",
         "la-liga_display.json",
         "la-liga_players.csv",
         "la-liga_summary.json",

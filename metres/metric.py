@@ -540,37 +540,6 @@ def display(df: pd.DataFrame, players: pd.DataFrame) -> dict:
 # ---- the run command ----
 
 
-def facts(summary: dict) -> dict:
-    """The verdicts and their numbers: all the AI summary gets."""
-    return {
-        "league": summary["name"],
-        "matches": summary["matches"],
-        "midfielders": summary["q1"]["players"],
-        "units": {
-            "metres": "per 10 receptions",
-            "losses_and_xg": "per 100 actions",
-            "release_time": "seconds",
-        },
-        "rules": {
-            "repeatable_from_correlation": 0.5,
-            "weak_signal_from_correlation": 0.3,
-            "interval_percent": 90,
-            "quick_up_to_seconds": 1,
-            "slow_over_seconds": 2,
-            "forward_over_metres": 0,
-            "long_over_metres": 20,
-            "metres_counted_for_seconds": 15,
-            "xg_counted_for_seconds": [15, 30],
-        },
-        "q1_repeatable": summary["q1"]["stability"],
-        "q2_quick_minus_slow": summary["q2"]["quick_minus_slow"],
-        "q2_same_pass_end_indirect_15": summary["q2"]["check_same_pass_end_indirect_15"],
-        "q3_xg": summary["q3"]["verdicts"],
-        "q3_check_losses_as_zero_xg": summary["q3"]["check_losses_as_zero"],
-        "q3_disagreements": summary["q3"]["disagreements"],
-    }
-
-
 def write_json(path, value) -> None:
     content = json.dumps(value, indent=1, ensure_ascii=False) + "\n"
     path.write_text(content, encoding="utf-8", newline="\n")
@@ -650,7 +619,6 @@ def run(league: str, engine: Engine | None = None) -> str:
     write_json(summary_path, summary)
     write_json(RESULTS_DIR / f"{league}_display.json", plain(display(df, players)))
     if settings.get("role") == "holdout":
-        write_json(RESULTS_DIR / "facts.json", facts(summary))
         charts.draw(summary, players, RESULTS_DIR)
     next_step = (
         "python -m metres findings"

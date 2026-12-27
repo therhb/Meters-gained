@@ -139,14 +139,8 @@ xG per player (correlation between halves 0.04 after 15 s, 0.18 after 30 s) and 
 
 Next step: the same questions on tracking data with running speed.
 
-## How AI was used and checked
+## How AI was used
 
-**In the project (optional; the model describes, Python calculates).**
-
-- *Summary.* After the La Liga run the model got only [`results/facts.json`](results/facts.json). Code rejects a text over 90 words or 3 numbers, not in the fixed shape (a bold sentence, three bullets, a line for the scout), with a number that is not in that file, or mentioning age, price, injuries or physical data. It cannot tell whether a correct number is attached to the right statement, so read the [example](examples/ai_output.md) as a summary, not as a result.
-
-An early version also asked an AI model for three hypotheses; none was confirmed on the Premier League, so that step was removed.
-
-The findings page uses no AI: each verdict has a fixed sentence and the code picks it.
+An early version asked an AI model for hypotheses and a summary; no hypothesis was confirmed and the summary added nothing to the findings page, so both were removed.
 
 **In writing the code.** Code, tests and documentation were written with AI help (Claude Code). They are checked by tests on made-up data and by row counts against the source.

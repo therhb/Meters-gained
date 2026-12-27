@@ -17,7 +17,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-ai = ["anthropic"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [tool.setuptools]

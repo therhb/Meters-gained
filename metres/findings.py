@@ -1,4 +1,4 @@
-"""The findings page for scouts, built from the result files alone. No database, no AI.
+"""The findings page for scouts, built from the result files alone. No database.
 The PDF is the same page printed by Edge or Chrome, if one is installed.
 
 Every verdict has its own sentence template and the code picks it. The wording rules (allowed

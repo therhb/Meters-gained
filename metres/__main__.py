@@ -3,7 +3,7 @@ import os
 import sys
 from pathlib import Path
 
-from metres import ai, findings, load, metric
+from metres import findings, load, metric
 
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 
@@ -27,11 +27,6 @@ def main(argv: list[str] | None = None) -> None:
     run_parser.add_argument("--league", required=True, help="one league from leagues.toml")
     page_parser = commands.add_parser("findings", help="build the findings page")
     page_parser.add_argument("--league", help="default: the holdout league")
-    ai_parser = commands.add_parser("ai", help="optional AI step")
-    ai_parser.add_argument("action", choices=["summary"])
-    ai_parser.add_argument(
-        "--save-example", action="store_true", help="also write examples/ai_output.md"
-    )
     args = parser.parse_args(argv)
 
     read_env_file()
@@ -40,10 +35,8 @@ def main(argv: list[str] | None = None) -> None:
             print(load.run(args.league))
         elif args.command == "run":
             print(metric.run(args.league))
-        elif args.command == "findings":
-            print(findings.build(args.league))
         else:
-            print(ai.summarise(args.save_example))
+            print(findings.build(args.league))
     except load.LoadError as error:
         sys.exit(str(error))
 
