@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key findings</title>
+<style>
+  :root { --ink: #1f1f1e; --muted: #5f5e58; --line: #e4e3de; --blue: #1f63b5; --tint: #9cc3ef; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: #fff; color: var(--ink);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 32px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 4px 0 12px; }
+  h2 { font-size: 19px; line-height: 1.25; margin: 28px 0 8px; }
+  p { margin: 0 0 8px; }
+  a { color: var(--blue); }
+  .kicker { color: var(--muted); font-size: 14px; }
+  .answer { font-size: 18px; }
+  figure { margin: 8px 0 12px; font-size: 13px; line-height: 1.25; }
+  svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+  svg text { font: 13px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+             paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 6px; }
+  .key { display: inline-block; width: 12px; height: 12px; margin-right: 5px;
+         vertical-align: -1px; }
+  .direct { background: var(--blue); }
+  .indirect { background: var(--tint); }
+  .row { display: grid; align-items: center; column-gap: 8px; padding: 3px 0; }
+  .release .row { grid-template-columns: 6em 1fr 2.8em 2.8em; }
+  .halves .row { grid-template-columns: 9.5em 1fr 1.8em 1.8em; }
+  .head { color: var(--muted); font-size: 12px; align-items: end; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .track { position: relative; height: 16px; }
+  .track span { position: absolute; top: 0; height: 100%; }
+  .group { margin: 8px 0 2px; font-weight: 600; }
+  .track .axis { left: 0; right: 0; top: 7px; height: 1px; background: var(--line); }
+  .track .join { top: 7px; height: 2px; background: var(--muted); }
+  .track .ring { width: 16px; height: 16px; margin-left: -8px; border-radius: 50%;
+                 border: 3px solid var(--tint); }
+  .track .dot { width: 8px; height: 8px; top: 4px; margin-left: -4px; border-radius: 50%;
+                background: var(--blue); }
+  .halves .track { margin: 0 8px; }
+  .key.ring { border-radius: 50%; border: 3px solid var(--tint); width: 14px; height: 14px;
+              vertical-align: -2px; }
+  .key.dot { border-radius: 50%; background: var(--blue); width: 8px; height: 8px;
+             vertical-align: 0; }
+  .box { background: #eef5fd; border-left: 4px solid var(--blue); padding: 10px 12px; }
+  .box p { margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.25; }
+  th, td { padding: 6px 3px; border-bottom: 1px solid var(--line); text-align: left;
+           vertical-align: top; }
+  th { color: var(--muted); font-size: 12px; font-weight: 600; vertical-align: bottom; }
+  td small { display: block; color: var(--muted); font-size: 12px; }
+  .bar { display: block; height: 4px; margin-top: 4px; background: var(--line); }
+  .bar i { display: block; height: 100%; background: var(--blue); }
+  .credit { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 12px;
+            font-size: 14px; }
+  .credit img { display: block; width: 180px; height: auto; margin-bottom: 8px; }
+  @media (min-width: 700px) {
+    .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  }
+  @media print {
+    @page { size: A4; margin: 11mm 14mm; }
+    body { font-size: 12.5px; line-height: 1.35; }
+    main { max-width: none; padding: 0; }
+    h1 { font-size: 21px; margin-bottom: 8px; }
+    h2 { font-size: 15px; margin: 13px 0 5px; }
+    .answer { font-size: 14px; }
+    svg { max-width: 360px; }
+    figure { margin: 4px 0 8px; font-size: 11.5px; }
+    .row { padding: 1.5px 0; }
+    .track { height: 14px; }
+    .track .ring { width: 14px; height: 14px; margin-left: -7px; }
+    .track .axis, .track .join { top: 6px; }
+    .track .dot { top: 3px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+    .new-page { break-before: page; }
+    .new-page h2 { margin-top: 0; }
+    section, figure, tr { break-inside: avoid; }
+    .credit { margin-top: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="kicker">Key findings: La Liga 2015/16</p>
+  <h1>How much ground does a midfielder gain, and does speed matter?</h1>
+  <p class="answer"><b>Yes: the team got less far after quick passes.</b> A midfielder&#39;s own metres are a habit that lasts through the season.</p>
+</header>
+
+<section>
+  <h2>What we counted</h2>
+  <p>We followed each ball a central midfielder received in the first 70 metres.</p>
+  <figure>
+    <svg viewBox="0 0 340 232" role="img" aria-label="Drawing of a pitch. A midfielder receives
+      the ball near the own box and passes it to the halfway line: direct metres. A teammate
+      runs on with it: indirect metres. A clock shows 15 seconds from receiving the ball.">
+      <g fill="none" stroke="#b9b8b1" stroke-width="1.5">
+        <rect x="6" y="6" width="328" height="180"/>
+        <line x1="170" y1="6" x2="170" y2="186"/>
+        <circle cx="170" cy="96" r="27"/>
+        <rect x="6" y="46" width="50" height="100"/>
+        <rect x="284" y="46" width="50" height="100"/>
+      </g>
+      <line x1="76" y1="122" x2="161" y2="96" stroke="#1f63b5" stroke-width="5"/>
+      <path d="M170 93 L156 90 L160 104 Z" fill="#1f63b5"/>
+      <line x1="170" y1="93" x2="246" y2="69" stroke="#7fb0e8" stroke-width="5"
+            stroke-dasharray="9 5"/>
+      <path d="M256 66 L242 63 L246 77 Z" fill="#7fb0e8"/>
+      <circle cx="72" cy="123" r="8" fill="#1f63b5"/>
+      <circle cx="258" cy="65" r="8" fill="#fff" stroke="#1f63b5" stroke-width="3"/>
+      <g fill="#1f1f1e" text-anchor="middle">
+        <text x="100" y="149">receives</text>
+        <text x="100" y="82" font-weight="600">direct metres</text>
+        <text x="234" y="121" font-weight="600">indirect metres</text>
+        <text x="244" y="43">teammate</text>
+        <text x="92" y="175">attacking this way &#8594;</text>
+      </g>
+      <g fill="none" stroke="#1f1f1e" stroke-width="1.8">
+        <circle cx="26" cy="210" r="11"/>
+        <path d="M26 203 L26 210 L32 210"/>
+      </g>
+      <text x="45" y="215" fill="#1f1f1e">15 seconds from receiving the ball</text>
+    </svg>
+  </figure>
+</section>
+
+<section>
+  <h2>Does it matter how fast they play?</h2>
+  <p>From similar places, balls released within 1 second were <b>clearly</b> followed by fewer metres than balls held over 2.</p>
+  <p>Players with more space can wait longer.</p>
+  <figure class="release" role="img" aria-label="Metres gained by release time. up to 0.5 s: total 119, lost 14 in 100. 0.5-1 s: total 144, lost 7 in 100. 1-2 s: total 162, lost 10 in 100. 2-3 s: total 165, lost 11 in 100. 3-5 s: total 189, lost 10 in 100. over 5 s: total 211, lost 12 in 100.">
+    <div class="legend">
+      <span><i class="key direct"></i>Direct metres</span>
+      <span><i class="key indirect"></i>Indirect metres</span>
+      <span>per 10 receptions with a pass, after 15 s</span>
+    </div>
+    <div class="row head">
+      <span>Release time</span><span></span><span class="num">Total</span>
+      <span class="num">Lost in 100</span>
+    </div>
+    <div class="row">
+      <span>up to 0.5 s</span>
+      <span class="track"><span class="direct"
+        style="left:0.00%;width:0.17%"></span><span class="indirect"
+        style="left:0.17%;width:56.56%"></span></span>
+      <span class="num"><b>119</b></span>
+      <span class="num">14</span>
+    </div>
+    <div class="row">
+      <span>0.5-1 s</span>
+      <span class="track"><span class="direct"
+        style="left:0.17%;width:10.70%"></span><span class="indirect"
+        style="left:10.87%;width:57.44%"></span></span>
+      <span class="num"><b>144</b></span>
+      <span class="num">7</span>
+    </div>
+    <div class="row">
+      <span>1-2 s</span>
+      <span class="track"><span class="direct"
+        style="left:0.17%;width:24.27%"></span><span class="indirect"
+        style="left:24.44%;width:52.49%"></span></span>
+      <span class="num"><b>162</b></span>
+      <span class="num">10</span>
+    </div>
+    <div class="row">
+      <span>2-3 s</span>
+      <span class="track"><span class="direct"
+        style="left:0.17%;width:34.43%"></span><span class="indirect"
+        style="left:34.60%;width:43.81%"></span></span>
+      <span class="num"><b>165</b></span>
+      <span class="num">11</span>
+    </div>
+    <div class="row">
+      <span>3-5 s</span>
+      <span class="track"><span class="direct"
+        style="left:0.17%;width:50.64%"></span><span class="indirect"
+        style="left:50.81%;width:38.77%"></span></span>
+      <span class="num"><b>189</b></span>
+      <span class="num">10</span>
+    </div>
+    <div class="row">
+      <span>over 5 s</span>
+      <span class="track"><span class="direct"
+        style="left:0.17%;width:77.34%"></span><span class="indirect"
+        style="left:77.50%;width:22.50%"></span></span>
+      <span class="num"><b>211</b></span>
+      <span class="num">12</span>
+    </div>
+  </figure>
+</section>
+
+<section>
+  <h2>Do players repeat it?</h2>
+  <p>Chosen on the first half, so the second is a fair check. Figures allow for position and team
+    style.</p>
+  <figure class="halves" role="img" aria-label="Direct metres per 10 receptions, first and second half of the season. Dani Parejo: 68 then 67. Gabi: 67 then 56. Andrés Iniesta: 59 then 53. Asier Illarramendi: 55 then 49. Alfred N&#39;Diaye: 55 then 33. Pedro Mosquera: 27 then 30. Omar Mascarell: 26 then 23. Grzegorz Krychowiak: 25 then 30. Vicente Gómez: 23 then 21. Sergio Álvarez: 13 then 28.">
+    <div class="legend">
+      <span><i class="key ring"></i>First half of the season</span>
+      <span><i class="key dot"></i>Second half</span>
+      <span>Direct metres per 10 receptions</span>
+    </div>
+    <div class="row head">
+      <span></span>
+      <span style="display:flex;justify-content:space-between;margin:0 8px">
+        <span>0</span><span>68</span></span>
+      <span class="num">1st</span><span class="num">2nd</span>
+    </div>
+    <div class="group">Highest in the first half</div>
+    <div class="row">
+      <span>Dani Parejo</span>
+      <span class="track">
+        <span class="axis"></span>
+        <span class="join" style="left:99.56%;width:0.44%"></span>
+        <span class="ring" style="left:100.00%"></span>
+        <span class="dot" style="left:99.56%"></span>
+      </span>
+      <span class="num">68</span>
+      <span class="num">67</span>
+    </div>
+    <div class="row">
+      <span>Gabi</span>
+      <span class="track">
+        <span class="axis"></span>
+        <span class="join" style="left:82.71%;width:16.07%"></span>
+        <span class="ring" style="left:98.78%"></span>
+        <span class="dot" style="left:82.71%"></span>
+      </span>
+      <span class="num">67</span>
+      <span class="num">56</span>
+    </div>
+    <div class="row">
+      <span>Andrés Iniesta</span>
+      <span class="track">
+        <span class="axis"></span>
+        <span class="join" style="left:78.88%;width:8.84%"></span>
+        <span class="ring" style="left:87.72%"></span>
+        <span class="dot" style="left:78.88%"></span>
+      </span>
+      <span class="num">59</span>
+      <span class="num">53</span>
+    </div>
+    <div class="row">
+      <span>Asier Illarramendi</span>
+      <span class="track">
+        <span class="axis"></span>
+        <span class="join" style="left:72.03%;width:9.92%"></span>
+        <span class="ring" style="left:81.95%"></span>
+        <span class="dot" style="left:72.03%"></span>
+      </span>
+      <span class="num">55</span>
+      <span class="num">49</span>
+    </div>
+    <div class="row">
+      <span>Alfred N&#39;Diaye</span>
+      <span class="track">
+        <span class="axis"></span>
+        <span class="join" style="left:48.04%;width:33.49%"></span>
+        <span class="ring" style="left:81.54%"></span>
+        <span class="dot" style="left:48.04%"></span>
+      </span>
+      <span class="num">55</span>
+      <span class="num">33</span>
+    </div>
+    <div class="group">Lowest in the first half</div>
+    <div class="row">
+      <span>Pedro Mosquera</span>
+      <span class="track">
+        <span class="axis"></span>
+        <span class="join" style="left:39.47%;width:5.44%"></span>
+        <span class="ring" style="left:39.47%"></span>
+        <span class="dot" style="left:44.91%"></span>
+      </span>
+      <span class="num">27</span>
+      <span class="num">30</span>
+    </div>
+    <div class="row">
+      <span>Omar Mascarell</span>
+      <span class="track">
+        <span class="axis"></span>
+        <span class="join" style="left:33.62%;width:4.04%"></span>
+        <span class="ring" style="left:37.66%"></span>
+        <span class="dot" style="left:33.62%"></span>
+      </span>
+      <span class="num">26</span>
+      <span class="num">23</span>
+    </div>
+    <div class="row">
+      <span>Grzegorz Krychowiak</span>
+      <span class="track">
+        <span class="axis"></span>
+        <span class="join" style="left:37.39%;width:7.16%"></span>
+        <span class="ring" style="left:37.39%"></span>
+        <span class="dot" style="left:44.54%"></span>
+      </span>
+      <span class="num">25</span>
+      <span class="num">30</span>
+    </div>
+    <div class="row">
+      <span>Vicente Gómez</span>
+      <span class="track">
+        <span class="axis"></span>
+        <span class="join" style="left:31.28%;width:3.19%"></span>
+        <span class="ring" style="left:34.47%"></span>
+        <span class="dot" style="left:31.28%"></span>
+      </span>
+      <span class="num">23</span>
+      <span class="num">21</span>
+    </div>
+    <div class="row">
+      <span>Sergio Álvarez</span>
+      <span class="track">
+        <span class="axis"></span>
+        <span class="join" style="left:18.91%;width:21.89%"></span>
+        <span class="ring" style="left:18.91%"></span>
+        <span class="dot" style="left:40.80%"></span>
+      </span>
+      <span class="num">13</span>
+      <span class="num">28</span>
+    </div>
+  </figure>
+  <div class="box">
+    <p><b>Yes, players repeat it.</b> Correlation between the halves: 0.60 across
+      41 players (1 means the two halves match perfectly, 0 means no link at all).</p>
+  </div>
+</section>
+
+<section class="new-page">
+  <h2>Who stands out</h2>
+  <p>A percentile of 90 means higher than 90 out of 100 midfielders compared. For keeping the
+    ball, higher means fewer losses.</p>
+  <table>
+    <tr><th>Player</th><th>By pass</th><th>By carry</th><th>Keeps the ball</th>
+      <th>Release time, s</th></tr>
+    <tr>
+      <td>Dani Parejo<small>Valencia</small></td>
+      <td>98<span class="bar"><i style="width:98%"></i></span></td>
+      <td>87<span class="bar"><i style="width:87%"></i></span></td>
+      <td>71<span class="bar"><i style="width:71%"></i></span></td>
+      <td>1.6</td>
+    </tr>
+    <tr>
+      <td>Gabi<small>Atlético Madrid</small></td>
+      <td>96<span class="bar"><i style="width:96%"></i></span></td>
+      <td>76<span class="bar"><i style="width:76%"></i></span></td>
+      <td>36<span class="bar"><i style="width:36%"></i></span></td>
+      <td>1.4</td>
+    </tr>
+    <tr>
+      <td>Andrés Iniesta<small>Barcelona</small></td>
+      <td>82<span class="bar"><i style="width:82%"></i></span></td>
+      <td>96<span class="bar"><i style="width:96%"></i></span></td>
+      <td>49<span class="bar"><i style="width:49%"></i></span></td>
+      <td>1.6</td>
+    </tr>
+    <tr>
+      <td>Luka Modrić<small>Real Madrid</small></td>
+      <td>87<span class="bar"><i style="width:87%"></i></span></td>
+      <td>73<span class="bar"><i style="width:73%"></i></span></td>
+      <td>31<span class="bar"><i style="width:31%"></i></span></td>
+      <td>1.6</td>
+    </tr>
+    <tr>
+      <td>Toni Kroos<small>Real Madrid</small></td>
+      <td>93<span class="bar"><i style="width:93%"></i></span></td>
+      <td>9<span class="bar"><i style="width:9%"></i></span></td>
+      <td>84<span class="bar"><i style="width:84%"></i></span></td>
+      <td>1.2</td>
+    </tr>
+  </table>
+</section>
+
+<section>
+  <h2>Do metres bring chances?</h2>
+  <p><b>Yes, clearly:</b> moving the ball forward, above all over 20 metres, was followed by more xG, the chance that a shot becomes a goal.</p>
+  <p>After those long gains, xG per hundred kept balls was 1.9 within 15 seconds and
+    3.2 within 30.</p>
+  <p>By then the ball was lost in 22 and 35 of a hundred cases.</p>
+</section>
+
+<div class="pair">
+  <section>
+    <h2>What this means</h2>
+    <p>Use these figures to choose whom to watch on video. Judge options and decisions there.</p>
+  </section>
+  <section>
+    <h2>What this does not tell you</h2>
+    <p>It shows a style, not how good a player is. It has no running data and covers one
+      season.</p>
+  </section>
+</div>
+
+<footer class="credit">
+  <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMiIgZGF0YS1uYW1lPSJMYXllciAyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDE5Ljg4IDE1MiI+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5jbHMtMSB7CiAgICAgICAgZmlsbC1ydWxlOiBldmVub2RkOwogICAgICB9CgogICAgICAuY2xzLTEsIC5jbHMtMiB7CiAgICAgICAgZmlsbDogI2ZmNjMwMDsKICAgICAgfQoKICAgICAgLmNscy0zIHsKICAgICAgICBmaWxsOiAjMjMyYTMxOwogICAgICB9CgogICAgICAuY2xzLTQgewogICAgICAgIGZpbGw6ICMxZDFkMWQ7CiAgICAgIH0KICAgIDwvc3R5bGU+CiAgPC9kZWZzPgogIDxnIGlkPSJMYXllcl8xLTIiIGRhdGEtbmFtZT0iTGF5ZXIgMSI+CiAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xMTMuMzYsOTEuODhjLS4xNCwwLS4zMi0uMDYtLjQxLS4yLS4wOS0uMTItLjEyLS4yOS0uMDktLjQzLDIuNzYtOC44NywzLjY5LTE4LjIxLDIuNzMtMjcuNDMsMC0uMTctLjEyLS4zMi0uMjktLjM4LTkuMjEtNC4yOS0xNS4xMS0xMy40OC0xNS4xNy0yMy42LDAtMy40Mi42NC02Ljc4LDEuOTItOS45NC4wNi0uMTcuMDYtLjM1LS4wNi0uNDktMS41Ny0yLjAzLTMuMjItNC01LTUuODYtMTAuMDgtMTAuNTgtMjMuMjctMTcuNzEtMzcuNjUtMjAuNDEtLjIzLS4wMy0uNDEtLjIzLS40MS0uNDksMC0uMjMuMTUtLjQzLjM4LS40OSwyMC42LTUuMzEsNDIuNS0uNjcsNTkuMTgsMTIuNTIuMDkuMDYuMi4xMi4yOS4xMmguMTVjMi4zNS0uNzIsNC44Mi0xLjA3LDcuMjktMS4wNywxMC43Mi0uMDMsMjAuNCw2LjQ5LDI0LjM1LDE2LjQ0LDMuOTUsOS45NCwxLjQyLDIxLjMxLTYuMzksMjguNjQtLjEyLjEyLS4xNy4yNi0uMTUuNDEuNDEsMy4wMi42MSw2LjA2LjY0LDkuMTMsMCwuMjksMCwuNTUtLjAzLjg0di41MnMtLjA5LjItLjE1LjI5Yy04LjA4LDEwLjAzLTE4LjgzLDE3LjYtMzEsMjEuODZoLS4xN2wuMDMuMDNaTTI3LjY5LDExNi4ycy0uMjYtLjA2LS4zNS0uMTVjLTE0Ljc5LTE0Ljk5LTIxLjc5LTM2LjAxLTE4LjkxLTU2Ljg1LDAtLjE0LS4wMy0uMzItLjE1LS40MUMtLjU4LDUwLjU0LTIuNTYsMzcuMjksMy40NiwyNi43OWM2LjAxLTEwLjQ5LDE4LjQ1LTE1LjQ4LDMwLjA3LTEyLjA2LjE1LjA2LjMyLDAsLjQ0LS4wOSwyLjkzLTIuMzIsNi4wNC00LjM4LDkuMy02LjIuMDYtLjAzLjE1LS4wNi4yMy0uMDYsMTIuNzgsMS45NywyNC43OCw3LjQ4LDM0LjYsMTUuOTIuMTUuMTIuMi4zMi4xNS40OS0uMDMuMTctLjE3LjMyLS4zOC4zNS05LjIxLDIuMDYtMTcuOSw2LjAzLTI1LjUxLDExLjYtLjE1LjA5LS4yLjI2LS4yLjQzLjA5Ljg3LjE1LDEuNzcuMTUsMi42NC0uMDksMTIuOTYtOS42NSwyMy45Mi0yMi41MiwyNS43Ny0uMTcsMC0uMzIuMTUtLjM4LjI5LS45MywyLjIzLTEuNzQsNC41OC0yLjQxLDYuOS00LjEzLDE0LTMuNzIsMjguOTYsMS4xNiw0Mi43My4wNi4xNS4wMy4zMi0uMDYuNDMtLjA5LjEyLS4yNi4yLS40MS4ydi4wNlpNNzYuNSwxNTJjLTEyLjA5LDAtMjIuNjMtOC4yNi0yNS40OC0yMC0uMDMtLjE1LS4xNS0uMjktLjI5LS4zNS0zLjQ2LTEuMzktNi43Ny0zLjA0LTkuOTQtNC45Ni0uMDktLjA2LS4xNy0uMTQtLjItLjIzLTQuNjUtMTItNS44NC0yNS4wNS0zLjQzLTM3LjY5LjAzLS4xNy4xNy0uMzIuMzUtLjM4aC4wOWMuMTUsMCwuMjkuMDMuNDEuMTUsNi4zOSw2LjksMTQuMTUsMTIuNDEsMjIuNzgsMTYuMjEuMDYsMCwuMTIuMDMuMi4wMy4xMiwwLC4yLS4wMy4yOS0uMDksMTEuMzktOC4xNSwyNy4xOS01Ljg5LDM1LjgyLDUuMTMuMDkuMTIuMjMuMi4zOC4xN2guMDZjMi4zOC0uMzIsNC44Mi0uNzgsNy4yLTEuMzYsMTQuMjQtMy40NSwyNy4wNS0xMS4zMSwzNi41OC0yMi40MS4wOS0uMTIuMjMtLjE3LjM4LS4xNy4wOSwwLC4xOCwwLC4yMy4wNi4yLjEyLjI5LjM1LjIzLjU1LTUuNzUsMjAuMjQtMjAuNDUsMzYuNzYtMzkuOTIsNDQuODItLjE0LjA2LS4yNi4xNy0uMjkuMzUtMi43NiwxMS43Ny0xMy4yOCwyMC4xMi0yNS4zOSwyMC4xNWwtLjA2LjAzWiIvPgogICAgPHBhdGggY2xhc3M9ImNscy0zIiBkPSJNMjQzLjgzLDEzMmgtMjkuMzF2LTUxLjUyYzAtNS41OS0yLjcyLTguNjEtOC45MS04LjYxLTIuMjcsMC00LjUzLjQ1LTYuMiwxLjIxdjU4LjkyaC0yOS4zMVYxMy40aDI5LjMxdjM4LjUzYzQuMjMtMS42Niw5LjM3LTIuNzIsMTQuNS0yLjcyLDE5LjY0LDAsMjkuOTIsOS45NywyOS45MiwyOC4xdjU0LjY5Wk0zMzEuMTYsMTI3LjkzYy03Ljg2LDMuNjMtMjEuOTEsNi4wNC0zNS41MSw2LjA0LTI1LjA4LDAtMzcuNjItOS4wNy0zNy42Mi0zMS44OHYtNTEuNTJoMjkuMzF2NTIuMjhjMCw1LjE0LDIuODcsNy40LDguMzEsNy40LDIuNzIsMCw0Ljk5LS4zLDYuMi0uNzV2LTU4LjkyaDI5LjMxdjc3LjM2Wk00MTkuMjcsMTI3LjkzYy02Ljk1LDMuNDctMTkuMzQsNi4wNC0zMy42OSw2LjA0LTI3LjgsMC00Mi43Ni0xNC44MS00Mi43Ni00Mi43NiwwLTI1LjIzLDEyLjk5LTQxLjQsMzguNTMtNDEuNCwyLjg3LDAsNi41LjYsOC42MSwxLjIxVjEzLjRoMjkuMzF2MTE0LjUyWk0zODkuOTUsMTEwLjd2LTM4LjM4Yy0uOTEtLjQ1LTMuMTctLjkxLTUuMjktLjkxLTguMTYsMC0xMi41NCw3LjcxLTEyLjU0LDE5LjQ5LDAsMTMuOSw0LjUzLDIwLjQsMTIuODQsMjAuNCwxLjk2LDAsMy45My0uMTUsNC45OS0uNlpNNDYzLjUyLDEzMmgtMjkuMzFWMTMuNGgyOS4zMXYxMTguNloiLz4KICAgIDxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTUzMS41MiwxMTAuMjVjMCwxNC4wNS0xMS4xOCwyMy40Mi0zMC4zNywyMy40Mi04LjQ2LDAtMTYuOTItMS45Ni0yNC4xNy01Ljc0bDQuNTMtOS42N2M1LjQ0LDMuMDIsMTIuOTksNS4xNCwxOS40OSw1LjE0LDEwLjQyLDAsMTcuMzctNS4xNCwxNy4zNy0xMy4xNSwwLTguNjEtNi45NS0xMS45My0xNi40Ny0xNS40MS0xMS40OC00LjIzLTIyLjgxLTkuMzctMjIuODEtMjQuMDIsMC0xMi42OSw5LjgyLTIxLjkxLDI3LjA1LTIxLjkxLDguMzEsMCwxNi40NywyLjEyLDIyLjY2LDUuNzRsLTQuMzgsOC45MWMtNC41My0yLjg3LTEwLjU4LTQuODMtMTcuMDctNC44My05LjgyLDAtMTUuNDEsNS4yOS0xNS40MSwxMi4wOSwwLDguOTEsNy40LDExLjk0LDE2LjAyLDE1LjExLDEyLjA5LDQuNTMsMjMuNTcsOS4wNywyMy41NywyNC4zMlpNNTc4Ljg1LDEzMS41NWMtMS42Ni43Ni00LjgzLDEuMzYtOC4zMSwxLjM2LTEzLjI5LDAtMjEuNDUtNy4yNS0yMS40NS0yMi4wNnYtNTAuNzdoLTExLjc5di05LjUyaDExLjc5di0xOS42NGwxMi4yNC00LjA4djIzLjcyaDE3LjUzdjkuNTJoLTE3LjUzdjUwLjE2YzAsOC4zMSw1LjU5LDExLjQ4LDEyLjI0LDExLjQ4LDEuOTYsMCw0LjA4LS4zLDUuMjktLjc2djEwLjU4Wk02NDguMTMsMTI3LjkzYy01Ljc0LDMuMTctMTcuMzgsNS43NC0yOC4xLDUuNzQtMjIuMzYsMC0zMy41NC05LjUyLTMzLjU0LTI0LjkzLDAtMjMuMjcsMjUuMDgtMjYuNzQsNDkuNzEtMjguMXYtNi4xOWMwLTEyLjA5LTguMDEtMTUuODYtMTkuMzQtMTUuODYtNy41NSwwLTE2LjkyLDIuNDItMjIuMjEsNC45OWwtMy4zMi04LjkxYzYuMi0yLjg3LDE2LjQ3LTUuNzQsMjYuNTktNS43NCwxOC4yOCwwLDMwLjIyLDcuMjUsMzAuMjIsMjYuNTl2NTIuNDNaTTYzNi4xOSwxMjEuNTh2LTMyLjE4Yy0xOC4xMywxLjA2LTM3Ljc3LDIuMTItMzcuNzcsMTkuMDQsMCw5LjUyLDcuMSwxNS43MSwyMS4zLDE1LjcxLDYuMTksMCwxMy42LTEuMjEsMTYuNDctMi41N1pNNjk4LjY3LDEzMS41NWMtMS42Ni43Ni00Ljg0LDEuMzYtOC4zMSwxLjM2LTEzLjMsMC0yMS40NS03LjI1LTIxLjQ1LTIyLjA2di01MC43N2gtMTEuNzh2LTkuNTJoMTEuNzh2LTE5LjY0bDEyLjI0LTQuMDh2MjMuNzJoMTcuNTN2OS41MmgtMTcuNTN2NTAuMTZjMCw4LjMxLDUuNTksMTEuNDgsMTIuMjQsMTEuNDgsMS45NiwwLDQuMDgtLjMsNS4yOS0uNzZ2MTAuNThaTTc1OS4zNSwxMTAuMjVjMCwxNC4wNS0xMS4xOCwyMy40Mi0zMC4zNywyMy40Mi04LjQ2LDAtMTYuOTItMS45Ni0yNC4xNy01Ljc0bDQuNTMtOS42N2M1LjQ0LDMuMDIsMTIuOTksNS4xNCwxOS40OSw1LjE0LDEwLjQyLDAsMTcuMzgtNS4xNCwxNy4zOC0xMy4xNSwwLTguNjEtNi45NS0xMS45My0xNi40Ny0xNS40MS0xMS40OC00LjIzLTIyLjgyLTkuMzctMjIuODItMjQuMDIsMC0xMi42OSw5LjgyLTIxLjkxLDI3LjA0LTIxLjkxLDguMzEsMCwxNi40NywyLjEyLDIyLjY2LDUuNzRsLTQuMzgsOC45MWMtNC41My0yLjg3LTEwLjU4LTQuODMtMTcuMDctNC44My05LjgyLDAtMTUuNDEsNS4yOS0xNS40MSwxMi4wOSwwLDguOTEsNy40LDExLjk0LDE2LjAxLDE1LjExLDEyLjA5LDQuNTMsMjMuNTcsOS4wNywyMy41NywyNC4zMlpNODM2Ljg4LDg5LjdjMCwzMC42Ny0xNi4zMiw0My45Ny0zOS4xMyw0My45Ny05Ljk3LDAtMTkuNjQtMi41Ny0yNS44NC01Ljc0VjEzLjRoMTIuNjl2MzkuNThjNC4yMy0xLjk2LDEwLjczLTMuNjMsMTYuOTItMy42MywyMSwwLDM1LjM1LDE1LjI2LDM1LjM1LDQwLjM0Wk04MjQuMTksOTAuNDZjMC0xOS40OS05LjY3LTMxLjEyLTI0LjMzLTMxLjEyLTUuNDQsMC0xMS40OCwxLjM2LTE1LjI2LDMuMzJ2NTguMTdjMi43MiwxLjM2LDguMTYsMi41NywxMy43NSwyLjU3LDE0LjUsMCwyNS44NC05LjUyLDI1Ljg0LTMyLjk0Wk05MTUuODUsOTEuMjFjMCwyNC4xNy0xMi4wOSw0Mi40Ni0zNC42LDQyLjQ2cy0zNC42LTE4LjI4LTM0LjYtNDIuNDYsMTIuMDktNDIuMywzNC42LTQyLjMsMzQuNiwxOC4xMywzNC42LDQyLjNaTTkwMy4zMSw5MS4wNmMwLTE4LjczLTcuMjUtMzEuODgtMjIuMDYtMzEuODhzLTIyLjA2LDEzLjE0LTIyLjA2LDMxLjg4LDcuMjUsMzIuMTgsMjIuMDYsMzIuMTgsMjIuMDYtMTMuNDUsMjIuMDYtMzIuMThaTTEwMzcuMjQsMTMyaC0xMi41NHYtNTYuMDVjMC0xMC41OC03LjQtMTYuNzctMTcuNjctMTYuNzctNy41NiwwLTEzLjc1LDIuNzItMTcuNjgsNi45NXY2NS44N2gtMTIuNTR2LTU4LjAyYzAtOS4yMi03LjcxLTE0LjgxLTE5LjA0LTE0LjgxLTYuNSwwLTEyLjA5LDEuMjEtMTYuMTcsMi44N3Y2OS45NWgtMTIuNjlWNTQuNjVjNy44Ni0zLjMyLDE3LjUzLTUuNzQsMjguMS01Ljc0LDEyLjY5LDAsMjEuNDUsNC4yMywyNS44Myw5LjM3LDQuOTktNC42OCwxNC42Ni05LjM3LDI2LjU5LTkuMzcsMTYuNzcsMCwyNy44LDEwLjEyLDI3LjgsMjUuOTl2NTcuMTFaTTExMTguMjcsODkuN2MwLDMwLjY3LTE2LjMyLDQzLjk3LTM5LjEzLDQzLjk3LTkuOTcsMC0xOS42NC0yLjU3LTI1Ljg0LTUuNzRWMTMuNGgxMi42OXYzOS41OGM0LjIzLTEuOTYsMTAuNzMtMy42MywxNi45Mi0zLjYzLDIxLjAxLDAsMzUuMzYsMTUuMjYsMzUuMzYsNDAuMzRaTTExMDUuNTgsOTAuNDZjMC0xOS40OS05LjY3LTMxLjEyLTI0LjMzLTMxLjEyLTUuNDQsMC0xMS40OCwxLjM2LTE1LjI2LDMuMzJ2NTguMTdjMi43MiwxLjM2LDguMTYsMi41NywxMy43NSwyLjU3LDE0LjUxLDAsMjUuODQtOS41MiwyNS44NC0zMi45NFoiLz4KICAgIDxnPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTQiIGQ9Ik0xMzI3LjI5LDczLjIyaDM1Ljg5YzEwLjAzLDAsMTguMDItOC4zMSwxOC4wMi0xOC40OVYyMC4yNWMwLTkuODctOC4xNS0xNy4yNC0xOC4wMi0xOC44MS02LjExLTEuMS0xMi41NC0xLjU3LTE4LjgxLTEuNDEtNi4xMSwwLTEyLjA3LjYzLTE3LjI0LDEuNDEtMTUuMiwyLjY2LTE4LjAyLDguNDYtMTguMDIsMTguODF2MTMuNzloMzUuODl2NC41NWgtNDkuMzdjLTEwLjUsMC0xOS41OSw2LjI3LTIyLjQxLDE4LjM0LTMuMjksMTMuNzktMy40NSwyMi40MSwwLDM2LjgzLDIuNTEsMTAuODEsOC42MiwxOC4zNCwxOS4xMiwxOC4zNGgxMi4zOHYtMTYuNDZjLjE2LTExLjkxLDEwLjM0LTIyLjQxLDIyLjU3LTIyLjQxWk0xMzI0Ljk0LDI0Ljc5Yy0zLjc2LDAtNi43NC0zLjEzLTYuNzQtNi45czIuOTgtNi45LDYuNzQtNi45LDYuNzQsMy4xMyw2Ljc0LDYuOS0yLjk4LDYuOS02Ljc0LDYuOVoiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy00IiBkPSJNMTQxNy4xLDU3LjA4Yy0yLjUxLTEwLjUtNy41Mi0xOC4zNC0xOC4wMi0xOC4zNGgtMTMuNDh2MTUuOTljMCwxMi41NC0xMC41LDIzLjA0LTIyLjQxLDIzLjA0aC0zNS44OWMtOS44NywwLTE4LjAyLDguNDYtMTguMDIsMTguNDl2MzQuNDhjMCw5Ljg3LDguNDYsMTUuNjcsMTguMDIsMTguNDksMTEuNDQsMy40NSwyMi4yNiwzLjkyLDM1Ljg5LDAsOS4wOS0yLjY2LDE4LjAyLTcuOTksMTguMDItMTguNDl2LTEzLjc5aC0zNS44OXYtNC41NWg1My45MmMxMC41LDAsMTQuNDItNy4zNywxOC4wMi0xOC4zNCwzLjYtMTEuNiwzLjQ1LTIyLjQxLS4xNi0zNi45OVpNMTM2NS4zOCwxMjYuMDRjMy43NiwwLDYuNzQsMy4xMyw2Ljc0LDYuOXMtMi45OCw2LjktNi43NCw2LjktNi43NC0zLjEzLTYuNzQtNi45LDMuMTMtNi45LDYuNzQtNi45WiIvPgogICAgPC9nPgogIDwvZz4KPC9zdmc+" alt="StatsBomb">
+  <p>Data: StatsBomb Open Data. <a href="https://github.com/therhb/Meters-gained/blob/main/METHOD.md">Method (METHOD.md)</a></p>
+</footer>
+
+</main>
+</body>
+</html>
