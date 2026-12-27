@@ -2,6 +2,7 @@
 
 import csv
 import gzip
+import http.client
 import json
 import os
 import time
@@ -52,7 +53,8 @@ def fetch(path: str):
                 if response.headers.get("Content-Encoding") == "gzip":
                     body = gzip.decompress(body)
             return json.loads(body)
-        except (OSError, EOFError, ValueError) as error:
+        # HTTPException: a download cut off half way raises IncompleteRead, not OSError
+        except (OSError, EOFError, ValueError, http.client.HTTPException) as error:
             if attempt == ATTEMPTS - 1:
                 raise LoadError(f"Download failed for {path}: {error}") from error
             time.sleep(2**attempt)
@@ -254,11 +256,13 @@ def run(league: str | None = None, engine: Engine | None = None) -> str:
     engine = engine or connect()
     create_tables(engine)
     matches = events = 0
-    for key, settings in leagues.items():
-        added = load_league(engine, key, settings)
-        matches += added[0]
-        events += added[1]
-    create_views(engine)
+    try:
+        for key, settings in leagues.items():
+            added = load_league(engine, key, settings)
+            matches += added[0]
+            events += added[1]
+    finally:
+        create_views(engine)  # also after a failure: the saved matches need their derived data
     next_league = league or next(iter(leagues))
     return (
         f"Loaded {matches} new matches ({events} events) from {', '.join(leagues)}. "

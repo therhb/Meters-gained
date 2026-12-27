@@ -73,12 +73,21 @@ SPEED_XG = {
 }
 SPEED_XG_WORD = {"higher": "clearly higher", "lower": "clearly lower", NO_DIFFERENCE: NO_DIFFERENCE}
 CHANCES_ALL = {
-    "higher": "<b>Yes, clearly:</b> moving the ball forward, above all over 20 metres, was "
+    "higher": "<b>Yes, clearly:</b> sending the ball forward, above all over 20 metres, was "
     "followed by more xG.",
-    "lower": "<b>No:</b> moving the ball forward, even over 20 metres, was clearly followed "
+    "lower": "<b>No:</b> sending the ball forward, even over 20 metres, was clearly followed "
     "by less xG.",
-    NO_DIFFERENCE: "<b>We cannot tell</b> whether moving the ball forward, even over 20 metres, "
+    NO_DIFFERENCE: "<b>We cannot tell</b> whether sending the ball forward, even over 20 metres, "
     "changes xG.",
+}
+# balls sent over 20 m forward against balls not sent forward, within 30 s
+LOST_BALL = {
+    "higher": "Within 30 seconds, balls sent over 20 metres forward were <b>clearly</b> lost more "
+    "often than balls not sent forward: {long} against {back} in 100.",
+    "lower": "Within 30 seconds, balls sent over 20 metres forward were <b>clearly</b> lost less "
+    "often than balls not sent forward: {long} against {back} in 100.",
+    NO_DIFFERENCE: "Lost within 30 seconds: {long} in 100 balls sent over 20 metres forward, "
+    "{back} in 100 not sent forward; we cannot tell these apart.",
 }
 CHANCES_WORD = {"higher": "clearly more", "lower": "clearly less", NO_DIFFERENCE: "we cannot tell"}
 USE = {
@@ -138,7 +147,7 @@ def chances(q3: dict) -> str:
 
     return (
         f"<b>It depends.</b> For xG, forward against square or back: {words('forward')}; "
-        f"over 20 metres against shorter gains: {words('over_20')}."
+        f"over 20 metres against shorter distances: {words('over_20')}."
     )
 
 
@@ -200,7 +209,8 @@ def gain_chart(table: list[dict]) -> dict:
         ]
         groups.append({"label": label, "middle": x + 27, "columns": columns})
     alt = (
-        "xG per 100 attacks without a loss by metres gained, after 15 and after 30 seconds. "
+        "xG per 100 attacks without a loss by how far forward he sent the ball, after 15 and "
+        "after 30 seconds. "
         + " ".join(
             f"{g['label']}: {g['columns'][0]['value']} and {g['columns'][1]['value']}."
             for g in groups
@@ -424,7 +434,7 @@ TEMPLATE = """<!doctype html>
     <div class="figure"><b>{{ average.total_15 }} m</b>
       <p>total</p></div>
     <div class="figure"><b>{{ long.xg_30 }} <small>vs.</small> {{ back.xg_30 }}</b>
-      <p>expected goals (xG) from 100 attacks without a loss, within 30 s: when he moved the ball
+      <p>expected goals (xG) from 100 attacks without a loss, within 30 s: when he sent the ball
         over 20 m forward vs. not forward at all</p></div>
   </div>
   <p class="answer">{{ answer_repeat }} {{ answer }}</p>
@@ -492,11 +502,11 @@ TEMPLATE = """<!doctype html>
         fill="#5f5e58">{{ group.label }}</text>
       {% endfor %}
       <line x1="0" x2="340" y1="{{ gains.base }}" y2="{{ gains.base }}" stroke="#b9b8b1"/>
-      <text x="170" y="181" text-anchor="middle" fill="#5f5e58">metres gained by own action</text>
+      <text x="170" y="181" text-anchor="middle"
+        fill="#5f5e58">how far forward he sent the ball</text>
     </svg>
   </figure>
-  <p>Within 30 seconds the ball was lost in {{ long.loss_30 }} of 100 cases after gains over 20
-    metres, against {{ back.loss_30 }} with no forward gain.</p>
+  <p>{{ lost_ball }}</p>
   {% if disagreement %}
   <p><b>Take care:</b> counting lost balls too changes part of this.</p>
   {% endif %}
@@ -666,6 +676,9 @@ def render(
         # names would mean little if the trait does not repeat
         standouts=standouts(players, table, display) if repeat != "not repeatable" else [],
         chances=Markup(chances(q3)),
+        lost_ball=Markup(LOST_BALL[q3["loss_30_over_20_minus_not_forward"]["verdict"]]).format(
+            long=long["loss_30"], back=back["loss_30"]
+        ),
         gains=gain_chart(q3["table"]),
         average=average,
         average_row=[average[name] for name in COLUMNS],

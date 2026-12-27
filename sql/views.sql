@@ -33,6 +33,7 @@ select match_id, idx, period, possession, possession_team_id, ts, player_id, tea
        case when attempted_pass then dt end as release_time,
        case when completed_pass then n_end_x - n_x else 0 end as pass_m,
        case when same then n_x - x else 0 end as carry_m,      -- kept even if he then loses the ball
+       case when attempted_pass and lost then n_end_x - n_x else 0 end as failed_pass_m,
        case when completed_pass then arrival_ts
             when same then ts + dt else ts end as own_end_ts,  -- end of his own action
        case when period = 1 then least(floor(ts / 900), 2)
@@ -67,6 +68,8 @@ $$;
 -- so opponents always get the same time to recover.
 create view v_metres as
 select a.*, a.pass_m + a.carry_m as direct_m,
+       -- Q3 only: how far forward he sent the ball; a failed pass counts to where it ended
+       a.pass_m + a.carry_m + a.failed_pass_m as sent_m,
        coalesce(b.x15 - a.x, 0) as total_15,
        case when a.own_end_ts <= a.ts + 15
             then coalesce(b.x15 - a.x, 0) - a.pass_m - a.carry_m else 0 end as indirect_15,

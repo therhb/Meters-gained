@@ -64,6 +64,7 @@ def results(
     q3=("higher",) * 4,
     disagree=False,
     xg=("higher", "lower"),
+    lost="higher",
 ):
     """Made-up result files in the shape `run` writes them."""
 
@@ -109,6 +110,7 @@ def results(
                 "xg_30": {"forward": {"verdict": forward_30}, "over_20": {"verdict": over_30}},
             },
             "disagreements": ["xg_15 forward"] if disagree else [],
+            "loss_30_over_20_minus_not_forward": {"verdict": lost},
         },
     }
     players = pd.DataFrame(
@@ -200,11 +202,26 @@ def test_the_speed_answer_follows_the_verdicts(speed, xg, sentence):
     check_language(findings.render(*made_up))
 
 
+@pytest.mark.parametrize(
+    "lost, words",
+    [
+        ("higher", "balls sent over 20 metres forward were clearly lost more often"),
+        ("lower", "balls sent over 20 metres forward were clearly lost less often"),
+        ("no detectable difference", "we cannot tell these apart"),
+    ],
+)
+def test_the_lost_ball_sentence_follows_the_interval(lost, words):
+    html = findings.render(*results(lost=lost))
+    check_language(html)
+    assert words in " ".join(Page(html).paragraphs)
+    assert "how far forward he sent the ball</text>" in html
+
+
 def test_the_time_windows_and_the_fourth_figure_are_worded_as_agreed():
     text = " ".join(Page(findings.render(*results())).paragraphs)
     assert "We looked at the 15 and 30 seconds after he got the ball" in text
     assert (
-        "expected goals (xG) from 100 attacks without a loss, within 30 s: when he moved the "
+        "expected goals (xG) from 100 attacks without a loss, within 30 s: when he sent the "
         "ball over 20 m forward vs. not forward at all"
     ) in text
 

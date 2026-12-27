@@ -15,7 +15,7 @@ from sqlalchemy import Engine, text
 from metres import charts, load
 
 RESULTS_DIR = load.ROOT / "results"
-METHOD_TAG = "method-v1"
+METHOD_TAG = "method-v2"
 
 RESAMPLES = 300
 SEED = 2015
@@ -62,8 +62,8 @@ SHOT_LIMITS = [5, 10, 15, 20, 30, 45, 60]
 ROWS_SQL = """
 select v.match_id, v.idx, m.match_week, v.player_id, v.team_id, v.possession_team_id, v.position,
        v.x, v.y, v.pressed, v.attempted_pass, v.completed_pass, v.lost,
-       v.release_time::float as release_time, v.pass_m, v.carry_m, v.direct_m, v.indirect_15,
-       v.total_15, v.xg_15, v.xg_30, v.kept_15, v.kept_30, v.quarter::int as quarter
+       v.release_time::float as release_time, v.pass_m, v.carry_m, v.direct_m, v.sent_m,
+       v.indirect_15, v.total_15, v.xg_15, v.xg_30, v.kept_15, v.kept_30, v.quarter::int as quarter
 from v_metres v join matches m using (match_id)
 where m.league = :league
 order by v.match_id, v.idx
@@ -105,7 +105,7 @@ def prepare(rows: pd.DataFrame) -> pd.DataFrame:
     df["zone"] = (zone_x * 3 + lane) * 2 + pressed
     df["spot"] = (spot_x * 5 + spot_y) * 2 + pressed
 
-    for column in ["pass_m", "carry_m", "direct_m", "indirect_15", "total_15"]:
+    for column in ["pass_m", "carry_m", "direct_m", "sent_m", "indirect_15", "total_15"]:
         df[column] = df[column].astype(float).round(3)  # remove single precision noise
     df["release_time"] = df["release_time"].astype(float).clip(upper=MAX_RELEASE)
     df["lost"] = df["lost"].astype(float)
@@ -419,7 +419,7 @@ def question_3(df: pd.DataFrame) -> dict:
     match, n_matches = match_codes(cm)
     W = match_weights(n_matches)
     zone = cm["zone"].to_numpy()
-    bins = np.searchsorted(METRE_EDGES, cm["direct_m"].to_numpy(), side="left")
+    bins = np.searchsorted(METRE_EDGES, cm["sent_m"].to_numpy(), side="left")
 
     def by_metres(column):
         value = cm[column].to_numpy(float)
@@ -435,10 +435,13 @@ def question_3(df: pd.DataFrame) -> dict:
 
     table = [{"bin": label, "n": int((bins == i).sum())} for i, label in enumerate(METRE_BINS)]
     main, check = {}, {}
+    lost_ball = None
     for name in ["xg_15", "loss_15", "xg_30", "loss_30", "lost"]:
         means, counts = by_metres(f"{name}_kept" if name.startswith("xg") else name)
         for i, row in enumerate(table):
             row[name] = estimate(means[:, i], SCALE[name])
+        if name == "loss_30":  # over 20 m against not forward at all, for the findings page
+            lost_ball = comparison(means[:, 4] - means[:, 0], SCALE[name])
         if name.startswith("xg"):
             main[name] = verdicts(means, counts, SCALE[name])
             # actions with a loss already have xG 0, so the check just keeps them in
@@ -455,6 +458,7 @@ def question_3(df: pd.DataFrame) -> dict:
         "verdicts": main,
         "check_losses_as_zero": check,
         "disagreements": disagreements,
+        "loss_30_over_20_minus_not_forward": lost_ball,
     }
 
 

@@ -13,7 +13,8 @@ def rows(n, **columns):
         "match_id": 1, "idx": np.arange(n), "match_week": 1, "player_id": 1, "team_id": 1,
         "possession_team_id": 1, "position": "Center Midfield", "x": 30.0, "y": 34.0,
         "pressed": False, "attempted_pass": True, "completed_pass": True, "lost": False,
-        "release_time": 1.0, "pass_m": 0.0, "carry_m": 0.0, "direct_m": 0.0, "indirect_15": 0.0,
+        "release_time": 1.0, "pass_m": 0.0, "carry_m": 0.0, "direct_m": 0.0, "sent_m": 0.0,
+        "indirect_15": 0.0,
         "total_15": 0.0, "xg_15": 0.0, "xg_30": 0.0, "kept_15": True, "kept_30": True,
         "quarter": 0,
     }  # fmt: skip
@@ -49,6 +50,7 @@ def league(seed=1, matches=200, per_match=600):
         release_time=rng.exponential(2, n),
         pass_m=direct,
         direct_m=direct,
+        sent_m=direct,
         indirect_15=rng.normal(5, 10, n),
         total_15=rng.normal(10, 12, n),
         lost=rng.random(n) < 0.1,
@@ -162,6 +164,29 @@ def test_random_data_gives_no_q3_difference(noise):
     assert sum(b["n"] for b in q3["table"]) == q3["actions"]
 
 
+def test_q3_groups_a_failed_forward_pass_by_where_it_ended():
+    # he did not move the ball himself; the failed pass ended 25 m further forward
+    df = metric.prepare(rows(3, completed_pass=False, lost=True, direct_m=0.0, sent_m=25.0))
+    found = {row["bin"]: row["n"] for row in metric.question_3(df)["table"]}
+    assert found == dict.fromkeys(metric.METRE_BINS, 0) | {"over 20 m": 3}
+
+
+def test_q3_finds_a_planted_effect():
+    raw = league(seed=3)
+    far = raw["sent_m"] > 20
+    raw.loc[far & raw["kept_15"], ["xg_15", "xg_30"]] += 0.01  # 1 xG per 100 actions
+    # half of the long balls failed: own metres 0, but they still count as sent far
+    failed = far & (np.arange(len(raw)) % 2 == 0)
+    raw.loc[failed, ["direct_m", "pass_m"]] = 0.0
+    raw.loc[far, "kept_30"] &= np.arange(far.sum()) % 3 > 0  # and are lost more often
+    q3 = metric.question_3(metric.prepare(raw))
+    for secs in ("xg_15", "xg_30"):
+        found = q3["verdicts"][secs]["over_20"]
+        assert found["verdict"] == "higher"
+        assert found["value"] == pytest.approx(1, abs=0.1)
+    assert q3["loss_30_over_20_minus_not_forward"]["verdict"] == "higher"
+
+
 def test_within_cell_difference_ignores_where_the_arms_are():
     # cell 0 is all high values and mostly quick; inside each cell quick is 1 higher
     cell = np.array([0, 0, 0, 1, 1, 1])
@@ -186,7 +211,7 @@ def test_rules_fixed_in_advance():
 def test_holdout_waits_for_the_tag(monkeypatch, tmp_path):
     monkeypatch.setattr(metric, "RESULTS_DIR", tmp_path)
     monkeypatch.setattr(metric, "method_tagged", lambda: False)
-    with pytest.raises(load.LoadError, match="method-v1"):
+    with pytest.raises(load.LoadError, match="method-v2"):
         metric.run("la-liga")
 
 

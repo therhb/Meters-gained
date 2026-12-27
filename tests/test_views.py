@@ -1,5 +1,8 @@
 """Loader and view tests on made-up data, in separate schemas. Needs the database, no download."""
 
+import http.client
+import io
+
 import pytest
 from sqlalchemy import text
 
@@ -110,6 +113,46 @@ def test_new_league_loads_without_code_change(engine, made_up_league):
     assert rows(engine, "select match_id, match_week, league from matches") == [(1, 3, "made-up")]
     assert rows(engine, "select count(*) from events") == [(3,)]
     assert rows(engine, "select team_name from teams") == [("Reds",)]
+
+
+def test_a_partly_failed_load_still_refreshes_the_derived_data(engine, made_up_league, monkeypatch):
+    load.run("made-up", engine)  # creates the derived data for match 1
+    with engine.begin() as conn:
+        conn.execute(text("delete from events"))
+        conn.execute(text("delete from matches"))
+        conn.execute(text("refresh materialized view touches"))
+    files = dict(FILES)
+    good = files["matches/900/1.json"][0]
+    files["matches/900/1.json"] = [good, {**good, "match_id": 2}]
+
+    def fetch(path):
+        if path == "events/2.json":
+            raise load.LoadError("Download failed for events/2.json")
+        return files[path]
+
+    monkeypatch.setattr(load, "fetch", fetch)
+    with pytest.raises(load.LoadError, match="1 of 2 matches not loaded"):
+        load.run("made-up", engine)
+    assert rows(engine, "select match_id from matches") == [(1,)]
+    assert rows(engine, "select count(*) from touches") == [(2,)]
+
+
+def test_a_cut_off_download_is_retried(monkeypatch):
+    bodies = [http.client.IncompleteRead(b"[1,"), b"[1, 2]"]
+
+    class Response(io.BytesIO):
+        headers: dict = {}
+
+        def read(self):
+            body = bodies.pop(0)
+            if isinstance(body, Exception):
+                raise body
+            return body
+
+    monkeypatch.setattr(load.urllib.request, "urlopen", lambda *a, **k: Response())
+    monkeypatch.setattr(load.time, "sleep", lambda _: None)
+    assert load.fetch("events/1.json") == [1, 2]
+    assert not bodies
 
 
 def test_final_table_breaks_ties_head_to_head():
@@ -402,6 +445,21 @@ def test_direct_metres_and_release_time(views):
     assert row["attempted_pass"] and row["completed_pass"]
     failed = first(views, "failed_pass")
     assert failed["attempted_pass"] and not failed["completed_pass"]
+
+
+@pytest.mark.parametrize(
+    "case, direct, sent",
+    [
+        ("forward", 20, 20),
+        ("backward", -15, -15),
+        ("failed_pass", 0, 20),  # where the pass ended
+        ("carry_failed_pass", 6, 20),  # carry 30 -> 36, then the failed pass to 50
+        ("carry_dispossessed", 6, 6),  # no pass: the carry only
+    ],
+)
+def test_a_failed_pass_is_sent_as_far_as_it_ended(views, case, direct, sent):
+    row = first(views, case)
+    assert (row["direct_m"], row["sent_m"]) == pytest.approx((direct, sent))
 
 
 def test_total_is_direct_plus_indirect_when_own_action_ends_in_time(views):

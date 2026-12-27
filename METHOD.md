@@ -5,7 +5,8 @@ Short version for scouts: the [findings page](https://therhb.github.io/Meters-ga
 ## Study design
 
 - **Premier League 2015/16 (`dev`) is exploratory.** Limits, bins, traits and corrections were chosen while looking at it.
-- **La Liga 2015/16 (`holdout`) is the test.** The method was committed and tagged `method-v1`, then La Liga was run once. No change to the method followed; a later change would be `method-v2`, with both results kept here.
+- **La Liga 2015/16 (`holdout`) is the test.** The method was committed and tagged `method-v1`, then La Liga was run once. 
+- method-v2: Q3 groups failed passes by where they ended, not as 0 m. Changed after the La Liga run; Q1, Q2 and Q4 are unchanged. The method-v1 results are in the git history.
 - Decision rules, fixed beforehand. Q1, correlation between the two halves of the season: 0.5 or more is *repeatable*, 0.3 to 0.5 a *weak signal*, below 0.3 *not repeatable*. Q2 and Q3: if the 90% interval includes 0, the answer is *no detectable difference*.
 
 ## Definitions
@@ -15,10 +16,11 @@ Every action starts when a player receives the ball, and the clock starts there 
 | Term | Meaning |
 |---|---|
 | Direct metres | how far the player's own pass or carry moved the ball towards goal; backwards is negative |
-| Indirect metres | what teammates added afterwards, up to 15 s after the reception |
+| Indirect (teammates') metres | what was added after the player's own action, up to 15 s after the reception; this includes his own later touches |
 | Total metres | where the ball is 15 s after the reception, against where it was received; a loss stops the count and erases nothing |
-| Loss | the player's own failed pass, bad touch or dispossession |
-| xG after 15 / 30 s | xG of the team's shots in that time, penalties left out, per 100 actions in which the ball was kept |
+| Sent forward (Q3 groups) | the player's carry plus his pass, as direct metres, except that a failed pass counts to where the ball ended, not as 0 m |
+| Loss | the player's own failed pass (incomplete, out or offside), bad touch or dispossession; failed dribbles are not counted |
+| xG after 15 / 30 s | xG of the team's shots in that time, penalties left out, per 100 actions in which the ball was kept; a shot before a loss counts as kept |
 | Release time | seconds from reception to pass, capped at 10 |
 
 Between two touches the ball is taken to move in a straight line. The SQL is in [`sql/views.sql`](sql/views.sql).
@@ -75,16 +77,20 @@ Check: among completed passes gaining 5 m or more, compared by where the pass en
 
 ### Q3: do the metres turn into chances?
 
-La Liga, xG per 100 kept actions:
+Actions are grouped by how far forward the player sent the ball. La Liga, difference in xG per 100 actions, with 90% interval:
 
 | Comparison | After 15 s | After 30 s |
 |---|---|---|
-| Forward minus not forward | 0.63 (0.56 to 0.69) | 0.77 (0.65 to 0.89) |
-| Over 20 m minus 0 to 20 m | 1.23 (1.04 to 1.41) | 1.39 (1.11 to 1.65) |
-| Forward, lost actions counted as 0 | 0.48 (0.43 to 0.53) | 0.50 (0.43 to 0.57) |
-| Over 20 m, lost actions counted as 0 | 0.98 (0.84 to 1.12) | 1.03 (0.86 to 1.20) |
+| Forward minus not forward | 0.61 (0.55 to 0.67) | 0.73 (0.62 to 0.85) |
+| Over 20 m minus 0 to 20 m | 0.85 (0.70 to 0.99) | 0.99 (0.77 to 1.20) |
+| Forward, actions with a loss counted as 0 | 0.44 (0.39 to 0.49) | 0.40 (0.34 to 0.47) |
+| Over 20 m, actions with a loss counted as 0 | 0.57 (0.47 to 0.68) | 0.50 (0.38 to 0.61) |
 
-All are *higher*. Kept actions alone make risky play look better, which is why the check counts lost actions as 0; the two agree.
+All are *higher*. The first two rows leave out actions where the team lost the ball before any shot, which flatters risky play. The check keeps those actions in, with xG 0. Its differences are smaller, but its verdicts are the same, in the Premier League too.
+
+Within 30 s the ball was lost in 44.8 of 100 cases after balls sent over 20 m forward and in 41.9 after balls not sent forward (difference 2.9, 2.0 to 4.0).
+
+Passes whose outcome the source gives as unknown or as an injury clearance are not failed passes here and still count as 0 m: 0.4% of the midfielders' receptions in La Liga, 0.3% in the Premier League.
 
 ### Q4: through the match
 
@@ -97,6 +103,7 @@ Descriptive, no verdict. Periods are 15 minutes; stoppage time belongs to the th
 Display only: no verdict depends on it. Its content and layout were redesigned after the results were known.
 
 - League averages per reception and each player's xG come from `results/{league}_display.json`, written by `run`. They are plain means of the same input rows.
+- The sentence about lost balls compares balls sent over 20 m forward with balls not sent forward, within 30 s. The code picks its wording from the 90% interval of the difference.
 - The player table is ranked by own metres only. All columns except xG are adjusted for position and team style, as in Q1. The league average row is the plain mean.
 - The number under each value is a percentile among all midfielders in the table, computed as for the traits and shown as at most 99. For losses and release time the order is reversed, so higher always means fewer losses or a quicker pass.
 - Player xG is not adjusted. Its correlation between the halves of the La Liga season, tested like the traits, is -0.03 (19 players with 200 kept actions in both), so the page says not to compare players on it.
@@ -130,6 +137,7 @@ xG per player (correlation between halves 0.04 after 15 s, 0.18 after 30 s) and 
 - Every pitch is scaled to 105 x 68 m because the source gives no real pitch sizes.
 - No running, age or tracking data.
 - Between two events the ball is assumed to move in a straight line.
+- Where a failed pass ended is only a stand-in for its target: an intercepted pass was often meant to go further.
 - Timestamps come from video tagging, so differences of 0.1 s are noise.
 - The traits describe a style, not quality.
 - Receptions in the final third are left out.
