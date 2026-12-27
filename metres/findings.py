@@ -29,6 +29,8 @@ PDF_NAME = "key-findings.pdf"
 TOP = 5
 TOP_CLUBS = 5
 NO_DIFFERENCE = "no detectable difference"
+# the player table, left to right
+COLUMNS = ["direct_m", "pass_m", "carry_m", "indirect_15", "xg_30", "lost", "release_time"]
 
 # ---- sentence templates, one per verdict ----
 
@@ -58,7 +60,6 @@ RELEASE = {
     NO_DIFFERENCE: "From similar places, <b>we cannot tell</b> whether balls released within "
     "1 second gain more metres than balls held over 2.",
 }
-REPEAT_BELOW = 0.3
 REPEAT_BOX = {
     "repeatable": "Yes, players repeat it.",
     "weak signal": "Probably, but only loosely.",
@@ -243,21 +244,39 @@ def halves(players: list[dict]) -> dict:
     return {"groups": shown, "low": one(low), "high": one(high), "alt": alt}
 
 
+def percentiles(values: pd.Series) -> pd.Series:
+    """Out of 100 midfielders compared, how many have a lower value; as in metric.question_1."""
+    return 100 * (values.rank(method="min") - 1) / values.count()
+
+
 def standouts(players: pd.DataFrame, table: pd.DataFrame, display: dict) -> list[dict]:
     """Two groups by own metres per reception, after allowing for team style: the highest in the
     league, then the next highest from clubs outside the top of the final table.
+
+    Each cell is a value and its percentile among all midfielders. A higher percentile is always
+    better or faster, so losses and release time are ranked in reverse.
     """
     xg = {(p["player_id"], p["team_id"]): p["xg_30"] for p in display["players"]}
+    keys = zip(players["player_id"], players["team_id"], strict=True)
+    players = players.assign(xg_30=pd.Series([xg.get(k) for k in keys], players.index, float))
+    ranked = {
+        name: players[f"{name}_percentile"]
+        for name in ("direct_m", "pass_m", "carry_m", "indirect_15")
+    }
+    ranked["xg_30"] = percentiles(players["xg_30"])
+    ranked["lost"] = percentiles(-players["lost"])
+    ranked["release_time"] = percentiles(-players["release_time"].astype(float))
+
+    def cell(p, name):
+        value = p[name] if name in ("xg_30", "lost", "release_time") else p[name] / 10
+        rank = ranked[name][p.name]
+        return one(value), None if pd.isna(rank) else min(int(round(rank)), 99)
 
     def row(p):
-        metres = [p[name] / 10 for name in ("direct_m", "pass_m", "carry_m", "indirect_15")]
         return {
             "player": p["player"],
             "team": p["team"],
-            "percentile": min(int(round(p["direct_m_percentile"])), 99),
-            "values": [one(v) for v in metres]
-            + [one(xg.get((p["player_id"], p["team_id"]))), one(p["lost"])]
-            + [one(p["release_time"])],
+            "cells": [cell(p, name) for name in COLUMNS],
         }
 
     # a player with two clubs counts once, for the one with more receptions
@@ -339,7 +358,9 @@ TEMPLATE = """<!doctype html>
   td + td, th + th { text-align: right; font-variant-numeric: tabular-nums; }
   th.group { text-align: left; }
   .scroll { overflow-x: auto; margin-bottom: 8px; }
-  .scroll table { min-width: 620px; }
+  .scroll table { min-width: 700px; }
+  .players th + th, .players td + td { width: 10.6%; }
+  .players td:first-child { white-space: nowrap; }
   tr.average td { background: #eef5fd; font-weight: 600; }
   .chart rect.short { fill: var(--tint); }
   .chart rect.long { fill: var(--blue); }
@@ -368,8 +389,9 @@ TEMPLATE = """<!doctype html>
     .figure p, .note { font-size: 11px; }
     .scroll { overflow: visible; }
     .scroll table { min-width: 0; font-size: 11.5px; }
-    td small { display: inline; margin-left: 5px; font-size: 10.5px; }
-    th, td { padding: 2.5px 3px; }
+    th { font-size: 10.5px; }
+    td small { font-size: 10px; }
+    th, td { padding: 2px 3px; line-height: 1.2; }
     .download { display: none; }
     th.group { padding-top: 6px; }
     figure { margin: 4px 0 8px; font-size: 11.5px; }
@@ -382,7 +404,8 @@ TEMPLATE = """<!doctype html>
     .new-page { break-before: page; }
     .new-page h2 { margin-top: 0; }
     section, figure, table, tr { break-inside: avoid; }
-    .credit { margin-top: 16px; }
+    .credit { margin-top: 8px; padding-top: 6px; font-size: 11px; }
+    .credit img { width: 130px; margin-bottom: 3px; }
   }
 </style>
 </head>
@@ -550,13 +573,14 @@ TEMPLATE = """<!doctype html>
 {% if standouts %}
 <section>
   <h2>Who stands out</h2>
-  <p>The small grey number is a percentile: 90 means higher than 90 out of 100 midfielders
-    compared. The lower group skips top-five clubs.</p>
+  <p>Metres are per reception. Small grey numbers are percentiles: 90 means higher than 90 out of
+    100 midfielders compared. For losses and release time, higher means fewer losses and a quicker
+    pass. The lower group skips top-five clubs.</p>
   <div class="scroll">
-  <table>
-    <tr><th>Player</th><th>Own metres per reception</th><th>By pass, m</th><th>By carry, m</th>
-      <th>Team&shy;mates&#8217; metres</th><th>xG, 30 s, per 100 attacks without a loss</th>
-      <th>Losses per 100</th>
+  <table class="players">
+    <tr><th>Player</th><th>Own metres</th><th>By pass</th><th>By carry</th>
+      <th>Teammates&#8217; metres</th><th>xG, 30 s, per 100&nbsp;attacks</th>
+      <th>Losses per&nbsp;100</th>
       <th>Release, s</th></tr>
     <tr class="average"><td>League average</td>
       {% for value in average_row %}
@@ -568,16 +592,17 @@ TEMPLATE = """<!doctype html>
     {% for row in group.rows %}
     <tr>
       <td>{{ row.player }}<small>{{ row.team }}</small></td>
-      {% for value in row['values'] %}
-      <td>{{ value }}{% if loop.first %}<small>{{ row.percentile }}</small>{% endif %}</td>
+      {% for value, percentile in row.cells %}
+      <td>{{ value }}{% if percentile is not none %}<small>{{ percentile }}</small>{% endif %}</td>
       {% endfor %}
     </tr>
     {% endfor %}
     {% endfor %}
   </table>
   </div>
-  <p class="note">All columns except xG are adjusted for position and team style.
-    {% if xg_is_a_record %}xG here is a record of one season, not a repeatable skill.{% endif %}</p>
+  <p class="note">All columns except xG are adjusted for position and team style. xG counts attacks
+    without a loss. Teammates&#8217; metres and xG depend on the whole team and do not repeat, so do
+    not use them to compare players.</p>
   <p class="note"><a href="{{ players_url }}">All midfielders (CSV, per 10 receptions)</a></p>
 </section>
 {% endif %}
@@ -623,8 +648,6 @@ def render(
     back = {f"xg_{s}": one(backwards[f"xg_{s}"]["value"]) for s in (15, 30)}
     back["loss_30"] = whole(backwards["loss_30"]["value"])
     average = {name: one(value) for name, value in display["league_average"].items()}
-    columns = ["direct_m", "pass_m", "carry_m", "indirect_15", "xg_30", "lost", "release_time"]
-    xg_repeat = display["xg_30_repeat"]["correlation"]
     logo = base64.b64encode(LOGO_FILE.read_bytes()).decode("ascii")
     r = direct["correlation"]
 
@@ -645,10 +668,8 @@ def render(
         chances=Markup(chances(q3)),
         gains=gain_chart(q3["table"]),
         average=average,
-        average_row=[average[name] for name in columns],
+        average_row=[average[name] for name in COLUMNS],
         xg=XG,
-        # unknown counts as not shown to repeat
-        xg_is_a_record=xg_repeat is None or xg_repeat < REPEAT_BELOW,
         long=long,
         back=back,
         pdf_name=pdf_name,

@@ -10,7 +10,7 @@ import pytest
 
 from metres import findings, metric
 
-MAX_WORDS = 430
+MAX_WORDS = 460
 NOT_ALLOWED = re.compile(
     r"\b(coefficients?|residuals?|regressions?|intervals?|significan\w*|samples?|holdout|"
     r"datasets?|metrics?|edges?|p-values?)\b",
@@ -18,7 +18,7 @@ NOT_ALLOWED = re.compile(
 )
 EXPLAINED = {
     "correlation": "1 means the two halves match perfectly, 0 means no link at all",
-    "percentile": "90 means higher than 90 out of 100 midfielders compared",
+    "percentiles?": "90 means higher than 90 out of 100 midfielders compared",
 }
 VERDICTS = ["higher", "lower", "no detectable difference"]
 REPEAT = ["repeatable", "weak signal", "not repeatable"]
@@ -64,7 +64,6 @@ def results(
     q3=("higher",) * 4,
     disagree=False,
     xg=("higher", "lower"),
-    xg_repeat=0.1,
 ):
     """Made-up result files in the shape `run` writes them."""
 
@@ -122,6 +121,7 @@ def results(
             "direct_m": range(8),
             "pass_m_percentile": [0, 10, 20, 30, 40, 50, 60, 100],
             "carry_m_percentile": [5] * 8,
+            "indirect_15_percentile": [50] * 8,
             "lost": range(8),
             "release_time": [1.25] * 7 + [None],
         }
@@ -133,7 +133,6 @@ def results(
     average = ("direct_m", "pass_m", "carry_m", "indirect_15", "total_15", "release_time")
     display = {
         "league_average": {name: 3.96 for name in average} | {"xg_30": 1.7, "lost": 12.7},
-        "xg_30_repeat": {"correlation": xg_repeat, "players": 19},
         "players": [{"player_id": i, "team_id": 1, "xg_30": 2.0} for i in range(8)],
     }
     return summary, players, table, display, "made-up"
@@ -245,7 +244,8 @@ def club_players():
     players["player"] = "Player " + players["player_id"].astype(str)
     players["team"] = "Club " + players["team_id"].astype(str)
     players["lost"] = 12.34
-    players["direct_m_percentile"] = 100.0
+    for name in ("direct_m", "pass_m", "carry_m", "indirect_15"):
+        players[f"{name}_percentile"] = 100.0
     players["pass_m"], players["carry_m"], players["indirect_15"] = 23.0, -0.2, 105.0
     players["release_time"] = None
     table = pd.DataFrame({"position": range(7, 0, -1), "team_id": range(7, 0, -1)})
@@ -262,17 +262,48 @@ def test_the_second_group_leaves_out_top_clubs_and_players_already_shown():
 
 def test_the_table_shows_values_per_reception():
     first = findings.standouts(*club_players())[0]["rows"]
-    assert first[0]["percentile"] == 99
     # own, by pass, by carry, teammates, xG, losses, release
-    assert first[0]["values"] == ["10.0", "2.3", "0.0", "10.5", "1.8", "12.3", "-"]
-    assert first[1]["values"][4] == "-"  # no xG for this player
+    values = [value for value, _ in first[0]["cells"]]
+    assert values == ["10.0", "2.3", "0.0", "10.5", "1.8", "12.3", "-"]
+    assert [rank for _, rank in first[0]["cells"][:4]] == [99] * 4  # 100 is shown as 99
+    assert first[0]["cells"][6] == ("-", None)  # no release time, so no percentile
+    assert first[1]["cells"][4] == ("-", None)  # no xG for this player
 
 
-@pytest.mark.parametrize("repeat, shown", [(0.29, True), (-0.03, True), (None, True), (0.3, False)])
-def test_player_xg_is_called_a_record_only_if_it_does_not_repeat(repeat, shown):
-    html = findings.render(*results(xg_repeat=repeat))
-    check_language(html)
-    assert ("record of one season, not a repeatable skill" in html) == shown
+def test_a_higher_percentile_means_fewer_losses_and_a_quicker_pass():
+    players, table, display = club_players()
+    players["lost"] = range(len(players))  # the first player loses the fewest
+    players["release_time"] = [1.0 + i / 100 for i in range(len(players))]  # and is the quickest
+    display["players"].append({"player_id": 1, "team_id": 2, "xg_30": 0.5})
+    first, second = findings.standouts(players, table, display)[0]["rows"][:2]
+    count = len(players)
+    best, next_best = (round(100 * (count - i) / count) for i in (1, 2))
+    for column in (5, 6):  # losses, release
+        assert (first["cells"][column][1], second["cells"][column][1]) == (best, next_best)
+    assert (first["cells"][4][1], second["cells"][4][1]) == (50, 0)  # xG: higher value, higher
+
+
+def test_the_table_has_percentiles_under_players_only_and_the_agreed_words():
+    html = findings.render(*results())
+    table = html[html.index('<table class="players">') : html.index("</table>")]
+    assert re.findall(r"<th>(.*?)</th>", table) == [
+        "Player", "Own metres", "By pass", "By carry", "Teammates&#8217; metres",
+        "xG, 30 s, per 100&nbsp;attacks", "Losses per&nbsp;100", "Release, s",
+    ]  # fmt: skip
+    average = table[table.index('<tr class="average">') :]
+    assert "<small>" not in average[: average.index("</tr>")]
+    assert "<td>Player 7<small>Reds</small></td>" in table
+    text = " ".join(Page(html).paragraphs)
+    assert (
+        "Metres are per reception. Small grey numbers are percentiles: 90 means higher than 90 "
+        "out of 100 midfielders compared. For losses and release time, higher means fewer losses "
+        "and a quicker pass. The lower group skips top-five clubs."
+    ) in text
+    assert (
+        "All columns except xG are adjusted for position and team style. xG counts attacks "
+        "without a loss. Teammates\u2019 metres and xG depend on the whole team and do not repeat, "
+        "so do not use them to compare players."
+    ) in text
 
 
 def test_figures_and_chart_are_per_reception_with_one_decimal():

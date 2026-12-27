@@ -98,8 +98,9 @@ Display only: no verdict depends on it. Its content and layout were redesigned a
 
 - League averages per reception and each player's xG come from `results/{league}_display.json`, written by `run`. They are plain means of the same input rows.
 - The player table is ranked by own metres only. All columns except xG are adjusted for position and team style, as in Q1. The league average row is the plain mean.
-- Player xG is not adjusted. Its correlation between the halves of the La Liga season, tested like the traits, is -0.03 (19 players with 200 kept actions in both), so the page calls it a record of one season.
-- Teammates' metres do not repeat either (0.00), and are shown for context.
+- The number under each value is a percentile among all midfielders in the table, computed as for the traits and shown as at most 99. For losses and release time the order is reversed, so higher always means fewer losses or a quicker pass.
+- Player xG is not adjusted. Its correlation between the halves of the La Liga season, tested like the traits, is -0.03 (19 players with 200 kept actions in both), so the page says not to compare players on it.
+- Teammates' metres do not repeat either (0.00), and are shown for context only.
 - The second group, the highest players outside the top five clubs of the final table, was added after the results were known and is display only.
 
 ## Time to shot
@@ -121,7 +122,7 @@ No duplicate event keys; 20 teams with 38 matches each in both leagues; no missi
 
 ## Extra checks (Premier League only)
 
-xG per player (correlation between halves 0.04 after 15 s, 0.18 after 30 s) and a player's change in direct metres between the two halves of a match (0.14) are not used to rank or judge players because they do not repeat. The findings page shows a player's xG only as a record of the season.
+xG per player (correlation between halves 0.04 after 15 s, 0.18 after 30 s) and a player's change in direct metres between the two halves of a match (0.14) are not used to rank or judge players because they do not repeat. The findings page shows a player's xG but says not to use it to compare players.
 
 ## Limitations
 
