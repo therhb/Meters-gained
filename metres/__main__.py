@@ -26,7 +26,10 @@ def main(argv: list[str] | None = None) -> None:
     run_parser = commands.add_parser("run", help="Q1 to Q4 for one league")
     run_parser.add_argument("--league", required=True, help="one league from leagues.toml")
     ai_parser = commands.add_parser("ai", help="optional AI step")
-    ai_parser.add_argument("action", choices=["propose"])
+    ai_parser.add_argument("action", choices=["propose", "summary"])
+    ai_parser.add_argument(
+        "--save-example", action="store_true", help="summary: also write examples/ai_output.md"
+    )
     args = parser.parse_args(argv)
 
     read_env_file()
@@ -35,8 +38,10 @@ def main(argv: list[str] | None = None) -> None:
             print(load.run(args.league))
         elif args.command == "run":
             print(metric.run(args.league))
-        else:
+        elif args.action == "propose":
             print(ai.propose())
+        else:
+            print(ai.summarise(args.save_example))
     except load.LoadError as error:
         sys.exit(str(error))
 

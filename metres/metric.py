@@ -13,7 +13,7 @@ import pandas as pd
 from scipy import stats
 from sqlalchemy import Engine, text
 
-from metres import load
+from metres import charts, load
 
 RESULTS_DIR = load.ROOT / "results"
 HYPOTHESES_FILE = load.ROOT / "examples" / "hypotheses.json"
@@ -571,6 +571,43 @@ def hypotheses_for(league: str, leagues: dict) -> list[dict]:
 # ---- the run command ----
 
 
+def facts(summary: dict) -> dict:
+    """The verdicts and their numbers: all the AI summary gets."""
+    return {
+        "league": summary["name"],
+        "matches": summary["matches"],
+        "midfielders": summary["q1"]["players"],
+        "units": {
+            "metres": "per 10 receptions",
+            "losses_and_xg": "per 100 actions",
+            "release_time": "seconds",
+        },
+        "rules": {
+            "repeatable_from_correlation": 0.5,
+            "weak_signal_from_correlation": 0.3,
+            "interval_percent": 90,
+            "quick_up_to_seconds": 1,
+            "slow_over_seconds": 2,
+            "forward_over_metres": 0,
+            "long_over_metres": 20,
+            "metres_counted_for_seconds": 15,
+            "xg_counted_for_seconds": [15, 30],
+        },
+        "q1_repeatable": summary["q1"]["stability"],
+        "q2_quick_minus_slow": summary["q2"]["quick_minus_slow"],
+        "q2_same_pass_end_indirect_15": summary["q2"]["check_same_pass_end_indirect_15"],
+        "q3_xg": summary["q3"]["verdicts"],
+        "q3_check_losses_as_zero_xg": summary["q3"]["check_losses_as_zero"],
+        "q3_disagreements": summary["q3"]["disagreements"],
+        "hypotheses_tested": len(summary["hypotheses"]),
+    }
+
+
+def write_json(path, value) -> None:
+    content = json.dumps(value, indent=1, ensure_ascii=False) + "\n"
+    path.write_text(content, encoding="utf-8", newline="\n")
+
+
 def method_tagged() -> bool:
     found = subprocess.run(
         ["git", "tag", "--list", METHOD_TAG], cwd=load.ROOT, capture_output=True, text=True
@@ -646,11 +683,11 @@ def run(league: str, engine: Engine | None = None) -> str:
         float_format="%.4f",
         lineterminator="\n",
     )
-    summary_path.write_text(
-        json.dumps(plain(summary), indent=1, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
+    summary = plain(summary)
+    write_json(summary_path, summary)
+    if settings.get("role") == "holdout":
+        write_json(RESULTS_DIR / "facts.json", facts(summary))
+        charts.draw(summary, players, RESULTS_DIR)
     next_step = (
         "python -m metres findings"
         if settings.get("role") != "dev"

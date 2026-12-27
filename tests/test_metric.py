@@ -207,3 +207,22 @@ def test_every_hypothesis_column_can_be_tested(noise):
     results = metric.test_hypotheses(columns, ai.validate(hypotheses))
     assert [r["players"] for r in results] == [40, 40, 40]
     assert all(0 <= r["p"] <= r["p_adjusted"] <= 1 for r in results)
+
+
+def test_holdout_run_writes_every_file(monkeypatch, tmp_path):
+    raw = league()
+    shots = pd.DataFrame({"match_id": raw["match_id"], "idx": raw["idx"], "shot_after": np.nan})
+    shots.loc[::9, "shot_after"] = 12.0
+    monkeypatch.setattr(metric, "read_league", lambda *_: (raw, shots, names(raw)))
+    monkeypatch.setattr(metric, "RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(metric, "HYPOTHESES_FILE", tmp_path / "none.json")
+    monkeypatch.setattr(metric, "method_tagged", lambda: True)
+    metric.run("la-liga", engine=object())
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "facts.json",
+        "la-liga_players.csv",
+        "la-liga_summary.json",
+        "players.png",
+        "quarters.png",
+        "time_and_metres.png",
+    ]
