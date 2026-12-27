@@ -10,7 +10,9 @@ from metres import load, metric
 
 DEFAULT_MODEL = "claude-sonnet-5-6"
 MAX_CALLS = 3
-MAX_WORDS = 120
+MAX_WORDS = 90
+MAX_NUMBERS = 3
+LAST_LINE = "For a scout:"
 EXAMPLE_FILE = load.ROOT / "examples" / "ai_output.md"
 NUMBER = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?")
 FORBIDDEN = re.compile(
@@ -47,7 +49,7 @@ def numbers_in(value) -> list[float]:
 
 def check_summary(summary: str, facts: dict) -> None:
     """Raises ValueError. Signs are ignored: "49 fewer" is how -49 reads."""
-    words = len(summary.split())
+    words = sum(word != "-" for word in summary.split())  # a bullet mark is not a word
     if not 0 < words <= MAX_WORDS:
         raise ValueError(f"{words} words, allowed 1 to {MAX_WORDS}")
     banned = FORBIDDEN.search(summary)
@@ -62,20 +64,57 @@ def check_summary(summary: str, facts: dict) -> None:
             raise ValueError(f"the number {found} is not in facts.json")
 
 
+def check_shape(summary: str) -> None:
+    """Raises ValueError: a bold sentence, three bullets, "For a scout:", few numbers."""
+    lines = summary.splitlines()
+    filled = [line.strip() for line in lines if line.strip()]
+    if len(filled) != 5:
+        raise ValueError(
+            f"expected 5 lines (bold sentence, 3 bullets, last line), got {len(filled)}"
+        )
+    head, *bullets, last = filled
+    if not (head.startswith("**") and head.rstrip(".!").endswith("**") and head.count("**") == 2):
+        raise ValueError("the first line must be one sentence in bold")
+    if not all(line.startswith("- ") for line in bullets):
+        raise ValueError('lines 2 to 4 must be bullets starting with "- "')
+    if not last.startswith(LAST_LINE):
+        raise ValueError(f'the last line must start with "{LAST_LINE}"')
+    # without it Markdown pulls the last line into the third bullet
+    if lines[-2].strip():
+        raise ValueError(f'put a blank line before "{LAST_LINE}"')
+    for line in filled:
+        text = line.removeprefix("- ").replace("**", "")
+        if len(re.split(r"(?<=[.!?])\s+", text)) != 1 or not text.endswith((".", "!", "?")):
+            raise ValueError(f"each line must be exactly one sentence: {line}")
+    numbers = len(NUMBER.findall(summary))
+    if numbers > MAX_NUMBERS:
+        raise ValueError(f"{numbers} numbers, allowed {MAX_NUMBERS}")
+
+
 def summary_prompt(facts: dict) -> str:
     return (
-        "Summarise these results of a study of central midfielders for a football scout who "
-        f"does not know statistics. Give 3 to 5 key figures from the JSON. Plain words, "
-        f"at most {MAX_WORDS} words, one or two paragraphs, "
-        "no heading or list. Every number you write must be in the JSON (rounding "
-        "is fine); write numbers as digits. Do not mention age, price, injuries or physical "
-        "data. 'no detectable difference' means we cannot tell. The traits describe a style, "
-        "not quality, and the results are not causal.\n\n"
-        "Names: direct_m = metres towards goal by his own pass or carry; pass_m and carry_m are "
-        "its parts; indirect_15 = metres teammates added within 15 s; total_15 = both; lost = "
-        "losses by the player; loss_15 and loss_30 = actions with a loss within 15 or 30 s; "
-        "release_time = seconds from receiving to passing; q1_repeatable = correlation between "
-        "the two halves of the season.\n\n" + json.dumps(facts, indent=1)
+        "Write a summary of a study of central midfielders for a football scout who has 30 "
+        "seconds and no statistics background.\n\n"
+        "Output exactly this shape and nothing else:\n\n"
+        "**One sentence with the main finding: do midfielders repeat their own metres through "
+        "the season?**\n\n"
+        "- One sentence: what playing faster goes with.\n"
+        "- One sentence: whether chances (xG) differed between quick and slow play.\n"
+        "- One sentence: what forward actions of over 20 metres bring.\n\n"
+        f"{LAST_LINE} one sentence on how to use this.\n\n"
+        f"At most {MAX_WORDS} words. At most {MAX_NUMBERS} numbers in the whole text, counting "
+        "every one, also in a time, a distance or a season. Write numbers as digits, and only "
+        "numbers that are in the JSON (rounding is fine). Plain football English, short active "
+        'sentences. Do not write "per 100 actions" or "correlation", and do not add a list of '
+        "caveats. Do not claim that one thing causes another: say what goes with what or what "
+        "follows what. Do not mention age, price, injuries or physical data.\n\n"
+        "Take every verdict from the JSON, and its direction: q1_repeatable.direct_m.verdict "
+        "for the first sentence; q2_quick_minus_slow (quick minus slow, so 'lower' means less "
+        "when playing faster) for the first two bullets, where total_15 is the ground the team "
+        "gained, lost is balls lost by the player and xg_15 and xg_30 are chances; "
+        "q3_xg over_20 (against shorter gains) for the third bullet. 'no detectable "
+        "difference' means we cannot tell. The traits describe a style, not quality.\n\n"
+        + json.dumps(facts, indent=1)
     )
 
 
@@ -117,6 +156,7 @@ def summarise(save_example: bool = False) -> str:
         summary = "".join(b.text for b in response.content if b.type == "text").strip()
         try:
             check_summary(summary, facts)
+            check_shape(summary)
         except ValueError as error:
             problem = str(error)
             continue

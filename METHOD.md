@@ -135,7 +135,7 @@ Next step: the same questions on tracking data with running speed.
 
 **In the project (optional; the model describes, Python calculates).**
 
-- *Summary.* After the La Liga run the model got only [`results/facts.json`](results/facts.json). Code rejects a text over 120 words, with a number that is not in that file, or mentioning age, price, injuries or physical data. It cannot tell whether a correct number is attached to the right statement, so read the [example](examples/ai_output.md) as a summary, not as a result.
+- *Summary.* After the La Liga run the model got only [`results/facts.json`](results/facts.json). Code rejects a text over 90 words or 3 numbers, not in the fixed shape (a bold sentence, three bullets, a line for the scout), with a number that is not in that file, or mentioning age, price, injuries or physical data. It cannot tell whether a correct number is attached to the right statement, so read the [example](examples/ai_output.md) as a summary, not as a result.
 
 An early version also asked an AI model for three hypotheses; none was confirmed on the Premier League, so that step was removed.
 
