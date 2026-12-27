@@ -16,6 +16,8 @@
   a { color: var(--blue); }
   .kicker { color: var(--muted); font-size: 14px; }
   .answer { font-size: 18px; }
+  .download { font-size: 14px; text-align: right; margin: 0; }
+  th.group { color: var(--ink); font-size: 13px; padding-top: 10px; }
   figure { margin: 8px 0 12px; font-size: 13px; line-height: 1.25; }
   svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
   svg text { font: 13px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -66,7 +68,10 @@
     h1 { font-size: 21px; margin-bottom: 8px; }
     h2 { font-size: 15px; margin: 13px 0 5px; }
     .answer { font-size: 14px; }
-    svg { max-width: 360px; }
+    svg { max-width: 300px; }
+    .download { display: none; }
+    th, td { padding: 3px; }
+    th.group { padding-top: 6px; }
     figure { margin: 4px 0 8px; font-size: 11.5px; }
     .row { padding: 1.5px 0; }
     .track { height: 14px; }
@@ -76,7 +81,7 @@
     .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
     .new-page { break-before: page; }
     .new-page h2 { margin-top: 0; }
-    section, figure, tr { break-inside: avoid; }
+    section, figure, table, tr { break-inside: avoid; }
     .credit { margin-top: 16px; }
   }
 </style>
@@ -85,14 +90,15 @@
 <main>
 
 <header>
+  <p class="download"><a href="key-findings.pdf">Download PDF</a></p>
   <p class="kicker">Key findings: La Liga 2015/16</p>
   <h1>How much ground does a midfielder gain, and does speed matter?</h1>
-  <p class="answer"><b>Yes: the team got less far after quick passes.</b> A midfielder&#39;s own metres are a habit that lasts through the season.</p>
+  <p class="answer"><b>Yes: the team got less far after quick passes.</b> Players repeat their own metres across the season.</p>
 </header>
 
 <section>
   <h2>What we counted</h2>
-  <p>We followed each ball a central midfielder received in the first 70 metres.</p>
+  <p>We followed every ball central midfielders received in the first 70 metres.</p>
   <figure>
     <svg viewBox="0 0 340 232" role="img" aria-label="Drawing of a pitch. A midfielder receives
       the ball near the own box and passes it to the halfway line: direct metres. A teammate
@@ -130,6 +136,7 @@
 <section>
   <h2>Does it matter how fast they play?</h2>
   <p>From similar places, balls released within 1 second were <b>clearly</b> followed by fewer metres than balls held over 2.</p>
+  <p>We found no detectable difference in chances (xG, the chance that a shot becomes a goal).</p>
   <p>Players with more space can wait longer.</p>
   <figure class="release" role="img" aria-label="Metres gained by release time. up to 0.5 s: total 119, lost 14 in 100. 0.5-1 s: total 144, lost 7 in 100. 1-2 s: total 162, lost 10 in 100. 2-3 s: total 165, lost 11 in 100. 3-5 s: total 189, lost 10 in 100. over 5 s: total 211, lost 12 in 100.">
     <div class="legend">
@@ -194,7 +201,7 @@
 
 <section>
   <h2>Do players repeat it?</h2>
-  <p>Chosen on the first half, so the second is a fair check. Figures allow for position and team
+  <p>Chosen on the first half; the second checks them. Adjusted for position and team
     style.</p>
   <figure class="halves" role="img" aria-label="Direct metres per 10 receptions, first and second half of the season. Dani Parejo: 68 then 67. Gabi: 67 then 56. Andrés Iniesta: 59 then 53. Asier Illarramendi: 55 then 49. Alfred N&#39;Diaye: 55 then 33. Pedro Mosquera: 27 then 30. Omar Mascarell: 26 then 23. Grzegorz Krychowiak: 25 then 30. Vicente Gómez: 23 then 21. Sergio Álvarez: 13 then 28.">
     <div class="legend">
@@ -329,11 +336,12 @@
 
 <section class="new-page">
   <h2>Who stands out</h2>
-  <p>A percentile of 90 means higher than 90 out of 100 midfielders compared. For keeping the
-    ball, higher means fewer losses.</p>
+  <p>Percentile 90 means higher than 90 out of 100 midfielders compared. Fewer
+    losses rank higher. The lower group skips top-five clubs.</p>
   <table>
     <tr><th>Player</th><th>By pass</th><th>By carry</th><th>Keeps the ball</th>
       <th>Release time, s</th></tr>
+    <tr><th class="group" colspan="5">Highest in the league</th></tr>
     <tr>
       <td>Dani Parejo<small>Valencia</small></td>
       <td>98<span class="bar"><i style="width:98%"></i></span></td>
@@ -369,15 +377,54 @@
       <td>84<span class="bar"><i style="width:84%"></i></span></td>
       <td>1.2</td>
     </tr>
+    <tr><th class="group" colspan="5">Highest outside the top five clubs</th></tr>
+    <tr>
+      <td>Asier Illarramendi<small>Real Sociedad</small></td>
+      <td>89<span class="bar"><i style="width:89%"></i></span></td>
+      <td>82<span class="bar"><i style="width:82%"></i></span></td>
+      <td>22<span class="bar"><i style="width:22%"></i></span></td>
+      <td>1.7</td>
+    </tr>
+    <tr>
+      <td>Rubén Pardo<small>Real Sociedad</small></td>
+      <td>91<span class="bar"><i style="width:91%"></i></span></td>
+      <td>71<span class="bar"><i style="width:71%"></i></span></td>
+      <td>38<span class="bar"><i style="width:38%"></i></span></td>
+      <td>1.6</td>
+    </tr>
+    <tr>
+      <td>André Gomes<small>Valencia</small></td>
+      <td>36<span class="bar"><i style="width:36%"></i></span></td>
+      <td>98<span class="bar"><i style="width:98%"></i></span></td>
+      <td>0<span class="bar"><i style="width:0%"></i></span></td>
+      <td>1.4</td>
+    </tr>
+    <tr>
+      <td>Roberto Trashorras<small>Rayo Vallecano</small></td>
+      <td>69<span class="bar"><i style="width:69%"></i></span></td>
+      <td>80<span class="bar"><i style="width:80%"></i></span></td>
+      <td>93<span class="bar"><i style="width:93%"></i></span></td>
+      <td>1.6</td>
+    </tr>
+    <tr>
+      <td>Javi Fuego<small>Valencia</small></td>
+      <td>80<span class="bar"><i style="width:80%"></i></span></td>
+      <td>20<span class="bar"><i style="width:20%"></i></span></td>
+      <td>51<span class="bar"><i style="width:51%"></i></span></td>
+      <td>1.3</td>
+    </tr>
   </table>
+  <p><a href="https://github.com/therhb/Meters-gained/blob/main/results/la-liga_players.csv">All midfielders (CSV)</a></p>
 </section>
 
 <section>
   <h2>Do metres bring chances?</h2>
-  <p><b>Yes, clearly:</b> moving the ball forward, above all over 20 metres, was followed by more xG, the chance that a shot becomes a goal.</p>
-  <p>After those long gains, xG per hundred kept balls was 1.9 within 15 seconds and
-    3.2 within 30.</p>
-  <p>By then the ball was lost in 22 and 35 of a hundred cases.</p>
+  <p><b>Yes, clearly:</b> moving the ball forward, above all over 20 metres, was followed by more xG.</p>
+  <p>xG per hundred kept balls within 15 seconds: 1.9 after long gains,
+    0.3 after square or back.</p>
+  <p>Within 30 seconds: 3.2 and 1.2.</p>
+  <p>By then, long gains lost the ball in 22 and 35 per
+    hundred.</p>
 </section>
 
 <div class="pair">
@@ -387,14 +434,13 @@
   </section>
   <section>
     <h2>What this does not tell you</h2>
-    <p>It shows a style, not how good a player is. It has no running data and covers one
-      season.</p>
+    <p>It shows style, not quality. One season, no running data.</p>
   </section>
 </div>
 
 <footer class="credit">
-  <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMiIgZGF0YS1uYW1lPSJMYXllciAyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDE5Ljg4IDE1MiI+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5jbHMtMSB7CiAgICAgICAgZmlsbC1ydWxlOiBldmVub2RkOwogICAgICB9CgogICAgICAuY2xzLTEsIC5jbHMtMiB7CiAgICAgICAgZmlsbDogI2ZmNjMwMDsKICAgICAgfQoKICAgICAgLmNscy0zIHsKICAgICAgICBmaWxsOiAjMjMyYTMxOwogICAgICB9CgogICAgICAuY2xzLTQgewogICAgICAgIGZpbGw6ICMxZDFkMWQ7CiAgICAgIH0KICAgIDwvc3R5bGU+CiAgPC9kZWZzPgogIDxnIGlkPSJMYXllcl8xLTIiIGRhdGEtbmFtZT0iTGF5ZXIgMSI+CiAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xMTMuMzYsOTEuODhjLS4xNCwwLS4zMi0uMDYtLjQxLS4yLS4wOS0uMTItLjEyLS4yOS0uMDktLjQzLDIuNzYtOC44NywzLjY5LTE4LjIxLDIuNzMtMjcuNDMsMC0uMTctLjEyLS4zMi0uMjktLjM4LTkuMjEtNC4yOS0xNS4xMS0xMy40OC0xNS4xNy0yMy42LDAtMy40Mi42NC02Ljc4LDEuOTItOS45NC4wNi0uMTcuMDYtLjM1LS4wNi0uNDktMS41Ny0yLjAzLTMuMjItNC01LTUuODYtMTAuMDgtMTAuNTgtMjMuMjctMTcuNzEtMzcuNjUtMjAuNDEtLjIzLS4wMy0uNDEtLjIzLS40MS0uNDksMC0uMjMuMTUtLjQzLjM4LS40OSwyMC42LTUuMzEsNDIuNS0uNjcsNTkuMTgsMTIuNTIuMDkuMDYuMi4xMi4yOS4xMmguMTVjMi4zNS0uNzIsNC44Mi0xLjA3LDcuMjktMS4wNywxMC43Mi0uMDMsMjAuNCw2LjQ5LDI0LjM1LDE2LjQ0LDMuOTUsOS45NCwxLjQyLDIxLjMxLTYuMzksMjguNjQtLjEyLjEyLS4xNy4yNi0uMTUuNDEuNDEsMy4wMi42MSw2LjA2LjY0LDkuMTMsMCwuMjksMCwuNTUtLjAzLjg0di41MnMtLjA5LjItLjE1LjI5Yy04LjA4LDEwLjAzLTE4LjgzLDE3LjYtMzEsMjEuODZoLS4xN2wuMDMuMDNaTTI3LjY5LDExNi4ycy0uMjYtLjA2LS4zNS0uMTVjLTE0Ljc5LTE0Ljk5LTIxLjc5LTM2LjAxLTE4LjkxLTU2Ljg1LDAtLjE0LS4wMy0uMzItLjE1LS40MUMtLjU4LDUwLjU0LTIuNTYsMzcuMjksMy40NiwyNi43OWM2LjAxLTEwLjQ5LDE4LjQ1LTE1LjQ4LDMwLjA3LTEyLjA2LjE1LjA2LjMyLDAsLjQ0LS4wOSwyLjkzLTIuMzIsNi4wNC00LjM4LDkuMy02LjIuMDYtLjAzLjE1LS4wNi4yMy0uMDYsMTIuNzgsMS45NywyNC43OCw3LjQ4LDM0LjYsMTUuOTIuMTUuMTIuMi4zMi4xNS40OS0uMDMuMTctLjE3LjMyLS4zOC4zNS05LjIxLDIuMDYtMTcuOSw2LjAzLTI1LjUxLDExLjYtLjE1LjA5LS4yLjI2LS4yLjQzLjA5Ljg3LjE1LDEuNzcuMTUsMi42NC0uMDksMTIuOTYtOS42NSwyMy45Mi0yMi41MiwyNS43Ny0uMTcsMC0uMzIuMTUtLjM4LjI5LS45MywyLjIzLTEuNzQsNC41OC0yLjQxLDYuOS00LjEzLDE0LTMuNzIsMjguOTYsMS4xNiw0Mi43My4wNi4xNS4wMy4zMi0uMDYuNDMtLjA5LjEyLS4yNi4yLS40MS4ydi4wNlpNNzYuNSwxNTJjLTEyLjA5LDAtMjIuNjMtOC4yNi0yNS40OC0yMC0uMDMtLjE1LS4xNS0uMjktLjI5LS4zNS0zLjQ2LTEuMzktNi43Ny0zLjA0LTkuOTQtNC45Ni0uMDktLjA2LS4xNy0uMTQtLjItLjIzLTQuNjUtMTItNS44NC0yNS4wNS0zLjQzLTM3LjY5LjAzLS4xNy4xNy0uMzIuMzUtLjM4aC4wOWMuMTUsMCwuMjkuMDMuNDEuMTUsNi4zOSw2LjksMTQuMTUsMTIuNDEsMjIuNzgsMTYuMjEuMDYsMCwuMTIuMDMuMi4wMy4xMiwwLC4yLS4wMy4yOS0uMDksMTEuMzktOC4xNSwyNy4xOS01Ljg5LDM1LjgyLDUuMTMuMDkuMTIuMjMuMi4zOC4xN2guMDZjMi4zOC0uMzIsNC44Mi0uNzgsNy4yLTEuMzYsMTQuMjQtMy40NSwyNy4wNS0xMS4zMSwzNi41OC0yMi40MS4wOS0uMTIuMjMtLjE3LjM4LS4xNy4wOSwwLC4xOCwwLC4yMy4wNi4yLjEyLjI5LjM1LjIzLjU1LTUuNzUsMjAuMjQtMjAuNDUsMzYuNzYtMzkuOTIsNDQuODItLjE0LjA2LS4yNi4xNy0uMjkuMzUtMi43NiwxMS43Ny0xMy4yOCwyMC4xMi0yNS4zOSwyMC4xNWwtLjA2LjAzWiIvPgogICAgPHBhdGggY2xhc3M9ImNscy0zIiBkPSJNMjQzLjgzLDEzMmgtMjkuMzF2LTUxLjUyYzAtNS41OS0yLjcyLTguNjEtOC45MS04LjYxLTIuMjcsMC00LjUzLjQ1LTYuMiwxLjIxdjU4LjkyaC0yOS4zMVYxMy40aDI5LjMxdjM4LjUzYzQuMjMtMS42Niw5LjM3LTIuNzIsMTQuNS0yLjcyLDE5LjY0LDAsMjkuOTIsOS45NywyOS45MiwyOC4xdjU0LjY5Wk0zMzEuMTYsMTI3LjkzYy03Ljg2LDMuNjMtMjEuOTEsNi4wNC0zNS41MSw2LjA0LTI1LjA4LDAtMzcuNjItOS4wNy0zNy42Mi0zMS44OHYtNTEuNTJoMjkuMzF2NTIuMjhjMCw1LjE0LDIuODcsNy40LDguMzEsNy40LDIuNzIsMCw0Ljk5LS4zLDYuMi0uNzV2LTU4LjkyaDI5LjMxdjc3LjM2Wk00MTkuMjcsMTI3LjkzYy02Ljk1LDMuNDctMTkuMzQsNi4wNC0zMy42OSw2LjA0LTI3LjgsMC00Mi43Ni0xNC44MS00Mi43Ni00Mi43NiwwLTI1LjIzLDEyLjk5LTQxLjQsMzguNTMtNDEuNCwyLjg3LDAsNi41LjYsOC42MSwxLjIxVjEzLjRoMjkuMzF2MTE0LjUyWk0zODkuOTUsMTEwLjd2LTM4LjM4Yy0uOTEtLjQ1LTMuMTctLjkxLTUuMjktLjkxLTguMTYsMC0xMi41NCw3LjcxLTEyLjU0LDE5LjQ5LDAsMTMuOSw0LjUzLDIwLjQsMTIuODQsMjAuNCwxLjk2LDAsMy45My0uMTUsNC45OS0uNlpNNDYzLjUyLDEzMmgtMjkuMzFWMTMuNGgyOS4zMXYxMTguNloiLz4KICAgIDxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTUzMS41MiwxMTAuMjVjMCwxNC4wNS0xMS4xOCwyMy40Mi0zMC4zNywyMy40Mi04LjQ2LDAtMTYuOTItMS45Ni0yNC4xNy01Ljc0bDQuNTMtOS42N2M1LjQ0LDMuMDIsMTIuOTksNS4xNCwxOS40OSw1LjE0LDEwLjQyLDAsMTcuMzctNS4xNCwxNy4zNy0xMy4xNSwwLTguNjEtNi45NS0xMS45My0xNi40Ny0xNS40MS0xMS40OC00LjIzLTIyLjgxLTkuMzctMjIuODEtMjQuMDIsMC0xMi42OSw5LjgyLTIxLjkxLDI3LjA1LTIxLjkxLDguMzEsMCwxNi40NywyLjEyLDIyLjY2LDUuNzRsLTQuMzgsOC45MWMtNC41My0yLjg3LTEwLjU4LTQuODMtMTcuMDctNC44My05LjgyLDAtMTUuNDEsNS4yOS0xNS40MSwxMi4wOSwwLDguOTEsNy40LDExLjk0LDE2LjAyLDE1LjExLDEyLjA5LDQuNTMsMjMuNTcsOS4wNywyMy41NywyNC4zMlpNNTc4Ljg1LDEzMS41NWMtMS42Ni43Ni00LjgzLDEuMzYtOC4zMSwxLjM2LTEzLjI5LDAtMjEuNDUtNy4yNS0yMS40NS0yMi4wNnYtNTAuNzdoLTExLjc5di05LjUyaDExLjc5di0xOS42NGwxMi4yNC00LjA4djIzLjcyaDE3LjUzdjkuNTJoLTE3LjUzdjUwLjE2YzAsOC4zMSw1LjU5LDExLjQ4LDEyLjI0LDExLjQ4LDEuOTYsMCw0LjA4LS4zLDUuMjktLjc2djEwLjU4Wk02NDguMTMsMTI3LjkzYy01Ljc0LDMuMTctMTcuMzgsNS43NC0yOC4xLDUuNzQtMjIuMzYsMC0zMy41NC05LjUyLTMzLjU0LTI0LjkzLDAtMjMuMjcsMjUuMDgtMjYuNzQsNDkuNzEtMjguMXYtNi4xOWMwLTEyLjA5LTguMDEtMTUuODYtMTkuMzQtMTUuODYtNy41NSwwLTE2LjkyLDIuNDItMjIuMjEsNC45OWwtMy4zMi04LjkxYzYuMi0yLjg3LDE2LjQ3LTUuNzQsMjYuNTktNS43NCwxOC4yOCwwLDMwLjIyLDcuMjUsMzAuMjIsMjYuNTl2NTIuNDNaTTYzNi4xOSwxMjEuNTh2LTMyLjE4Yy0xOC4xMywxLjA2LTM3Ljc3LDIuMTItMzcuNzcsMTkuMDQsMCw5LjUyLDcuMSwxNS43MSwyMS4zLDE1LjcxLDYuMTksMCwxMy42LTEuMjEsMTYuNDctMi41N1pNNjk4LjY3LDEzMS41NWMtMS42Ni43Ni00Ljg0LDEuMzYtOC4zMSwxLjM2LTEzLjMsMC0yMS40NS03LjI1LTIxLjQ1LTIyLjA2di01MC43N2gtMTEuNzh2LTkuNTJoMTEuNzh2LTE5LjY0bDEyLjI0LTQuMDh2MjMuNzJoMTcuNTN2OS41MmgtMTcuNTN2NTAuMTZjMCw4LjMxLDUuNTksMTEuNDgsMTIuMjQsMTEuNDgsMS45NiwwLDQuMDgtLjMsNS4yOS0uNzZ2MTAuNThaTTc1OS4zNSwxMTAuMjVjMCwxNC4wNS0xMS4xOCwyMy40Mi0zMC4zNywyMy40Mi04LjQ2LDAtMTYuOTItMS45Ni0yNC4xNy01Ljc0bDQuNTMtOS42N2M1LjQ0LDMuMDIsMTIuOTksNS4xNCwxOS40OSw1LjE0LDEwLjQyLDAsMTcuMzgtNS4xNCwxNy4zOC0xMy4xNSwwLTguNjEtNi45NS0xMS45My0xNi40Ny0xNS40MS0xMS40OC00LjIzLTIyLjgyLTkuMzctMjIuODItMjQuMDIsMC0xMi42OSw5LjgyLTIxLjkxLDI3LjA0LTIxLjkxLDguMzEsMCwxNi40NywyLjEyLDIyLjY2LDUuNzRsLTQuMzgsOC45MWMtNC41My0yLjg3LTEwLjU4LTQuODMtMTcuMDctNC44My05LjgyLDAtMTUuNDEsNS4yOS0xNS40MSwxMi4wOSwwLDguOTEsNy40LDExLjk0LDE2LjAxLDE1LjExLDEyLjA5LDQuNTMsMjMuNTcsOS4wNywyMy41NywyNC4zMlpNODM2Ljg4LDg5LjdjMCwzMC42Ny0xNi4zMiw0My45Ny0zOS4xMyw0My45Ny05Ljk3LDAtMTkuNjQtMi41Ny0yNS44NC01Ljc0VjEzLjRoMTIuNjl2MzkuNThjNC4yMy0xLjk2LDEwLjczLTMuNjMsMTYuOTItMy42MywyMSwwLDM1LjM1LDE1LjI2LDM1LjM1LDQwLjM0Wk04MjQuMTksOTAuNDZjMC0xOS40OS05LjY3LTMxLjEyLTI0LjMzLTMxLjEyLTUuNDQsMC0xMS40OCwxLjM2LTE1LjI2LDMuMzJ2NTguMTdjMi43MiwxLjM2LDguMTYsMi41NywxMy43NSwyLjU3LDE0LjUsMCwyNS44NC05LjUyLDI1Ljg0LTMyLjk0Wk05MTUuODUsOTEuMjFjMCwyNC4xNy0xMi4wOSw0Mi40Ni0zNC42LDQyLjQ2cy0zNC42LTE4LjI4LTM0LjYtNDIuNDYsMTIuMDktNDIuMywzNC42LTQyLjMsMzQuNiwxOC4xMywzNC42LDQyLjNaTTkwMy4zMSw5MS4wNmMwLTE4LjczLTcuMjUtMzEuODgtMjIuMDYtMzEuODhzLTIyLjA2LDEzLjE0LTIyLjA2LDMxLjg4LDcuMjUsMzIuMTgsMjIuMDYsMzIuMTgsMjIuMDYtMTMuNDUsMjIuMDYtMzIuMThaTTEwMzcuMjQsMTMyaC0xMi41NHYtNTYuMDVjMC0xMC41OC03LjQtMTYuNzctMTcuNjctMTYuNzctNy41NiwwLTEzLjc1LDIuNzItMTcuNjgsNi45NXY2NS44N2gtMTIuNTR2LTU4LjAyYzAtOS4yMi03LjcxLTE0LjgxLTE5LjA0LTE0LjgxLTYuNSwwLTEyLjA5LDEuMjEtMTYuMTcsMi44N3Y2OS45NWgtMTIuNjlWNTQuNjVjNy44Ni0zLjMyLDE3LjUzLTUuNzQsMjguMS01Ljc0LDEyLjY5LDAsMjEuNDUsNC4yMywyNS44Myw5LjM3LDQuOTktNC42OCwxNC42Ni05LjM3LDI2LjU5LTkuMzcsMTYuNzcsMCwyNy44LDEwLjEyLDI3LjgsMjUuOTl2NTcuMTFaTTExMTguMjcsODkuN2MwLDMwLjY3LTE2LjMyLDQzLjk3LTM5LjEzLDQzLjk3LTkuOTcsMC0xOS42NC0yLjU3LTI1Ljg0LTUuNzRWMTMuNGgxMi42OXYzOS41OGM0LjIzLTEuOTYsMTAuNzMtMy42MywxNi45Mi0zLjYzLDIxLjAxLDAsMzUuMzYsMTUuMjYsMzUuMzYsNDAuMzRaTTExMDUuNTgsOTAuNDZjMC0xOS40OS05LjY3LTMxLjEyLTI0LjMzLTMxLjEyLTUuNDQsMC0xMS40OCwxLjM2LTE1LjI2LDMuMzJ2NTguMTdjMi43MiwxLjM2LDguMTYsMi41NywxMy43NSwyLjU3LDE0LjUxLDAsMjUuODQtOS41MiwyNS44NC0zMi45NFoiLz4KICAgIDxnPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTQiIGQ9Ik0xMzI3LjI5LDczLjIyaDM1Ljg5YzEwLjAzLDAsMTguMDItOC4zMSwxOC4wMi0xOC40OVYyMC4yNWMwLTkuODctOC4xNS0xNy4yNC0xOC4wMi0xOC44MS02LjExLTEuMS0xMi41NC0xLjU3LTE4LjgxLTEuNDEtNi4xMSwwLTEyLjA3LjYzLTE3LjI0LDEuNDEtMTUuMiwyLjY2LTE4LjAyLDguNDYtMTguMDIsMTguODF2MTMuNzloMzUuODl2NC41NWgtNDkuMzdjLTEwLjUsMC0xOS41OSw2LjI3LTIyLjQxLDE4LjM0LTMuMjksMTMuNzktMy40NSwyMi40MSwwLDM2LjgzLDIuNTEsMTAuODEsOC42MiwxOC4zNCwxOS4xMiwxOC4zNGgxMi4zOHYtMTYuNDZjLjE2LTExLjkxLDEwLjM0LTIyLjQxLDIyLjU3LTIyLjQxWk0xMzI0Ljk0LDI0Ljc5Yy0zLjc2LDAtNi43NC0zLjEzLTYuNzQtNi45czIuOTgtNi45LDYuNzQtNi45LDYuNzQsMy4xMyw2Ljc0LDYuOS0yLjk4LDYuOS02Ljc0LDYuOVoiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy00IiBkPSJNMTQxNy4xLDU3LjA4Yy0yLjUxLTEwLjUtNy41Mi0xOC4zNC0xOC4wMi0xOC4zNGgtMTMuNDh2MTUuOTljMCwxMi41NC0xMC41LDIzLjA0LTIyLjQxLDIzLjA0aC0zNS44OWMtOS44NywwLTE4LjAyLDguNDYtMTguMDIsMTguNDl2MzQuNDhjMCw5Ljg3LDguNDYsMTUuNjcsMTguMDIsMTguNDksMTEuNDQsMy40NSwyMi4yNiwzLjkyLDM1Ljg5LDAsOS4wOS0yLjY2LDE4LjAyLTcuOTksMTguMDItMTguNDl2LTEzLjc5aC0zNS44OXYtNC41NWg1My45MmMxMC41LDAsMTQuNDItNy4zNywxOC4wMi0xOC4zNCwzLjYtMTEuNiwzLjQ1LTIyLjQxLS4xNi0zNi45OVpNMTM2NS4zOCwxMjYuMDRjMy43NiwwLDYuNzQsMy4xMyw2Ljc0LDYuOXMtMi45OCw2LjktNi43NCw2LjktNi43NC0zLjEzLTYuNzQtNi45LDMuMTMtNi45LDYuNzQtNi45WiIvPgogICAgPC9nPgogIDwvZz4KPC9zdmc+" alt="StatsBomb">
-  <p>Data: StatsBomb Open Data. <a href="https://github.com/therhb/Meters-gained/blob/main/METHOD.md">Method (METHOD.md)</a></p>
+  <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMiIgZGF0YS1uYW1lPSJMYXllciAyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTE4LjUgMTUyIj4KICA8ZGVmcz4KICAgIDxzdHlsZT4KICAgICAgLmNscy0xIHsKICAgICAgICBmaWxsLXJ1bGU6IGV2ZW5vZGQ7CiAgICAgIH0KCiAgICAgIC5jbHMtMSwgLmNscy0yIHsKICAgICAgICBmaWxsOiAjZmY2MzAwOwogICAgICB9CgogICAgICAuY2xzLTMgewogICAgICAgIGZpbGw6ICMyMzJhMzE7CiAgICAgIH0KICAgIDwvc3R5bGU+CiAgPC9kZWZzPgogIDxnIGlkPSJMYXllcl8xLTIiIGRhdGEtbmFtZT0iTGF5ZXIgMSI+CiAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xMTMuMzYsOTEuODhjLS4xNCwwLS4zMi0uMDYtLjQxLS4yLS4wOS0uMTItLjEyLS4yOS0uMDktLjQzLDIuNzYtOC44NywzLjY5LTE4LjIxLDIuNzMtMjcuNDMsMC0uMTctLjEyLS4zMi0uMjktLjM4LTkuMjEtNC4yOS0xNS4xMS0xMy40OC0xNS4xNy0yMy42LDAtMy40Mi42NC02Ljc4LDEuOTItOS45NC4wNi0uMTcuMDYtLjM1LS4wNi0uNDktMS41Ny0yLjAzLTMuMjItNC01LTUuODYtMTAuMDgtMTAuNTgtMjMuMjctMTcuNzEtMzcuNjUtMjAuNDEtLjIzLS4wMy0uNDEtLjIzLS40MS0uNDksMC0uMjMuMTUtLjQzLjM4LS40OSwyMC42LTUuMzEsNDIuNS0uNjcsNTkuMTgsMTIuNTIuMDkuMDYuMi4xMi4yOS4xMmguMTVjMi4zNS0uNzIsNC44Mi0xLjA3LDcuMjktMS4wNywxMC43Mi0uMDMsMjAuNCw2LjQ5LDI0LjM1LDE2LjQ0LDMuOTUsOS45NCwxLjQyLDIxLjMxLTYuMzksMjguNjQtLjEyLjEyLS4xNy4yNi0uMTUuNDEuNDEsMy4wMi42MSw2LjA2LjY0LDkuMTMsMCwuMjksMCwuNTUtLjAzLjg0di41MnMtLjA5LjItLjE1LjI5Yy04LjA4LDEwLjAzLTE4LjgzLDE3LjYtMzEsMjEuODZoLS4xN2wuMDMuMDNaTTI3LjY5LDExNi4ycy0uMjYtLjA2LS4zNS0uMTVjLTE0Ljc5LTE0Ljk5LTIxLjc5LTM2LjAxLTE4LjkxLTU2Ljg1LDAtLjE0LS4wMy0uMzItLjE1LS40MUMtLjU4LDUwLjU0LTIuNTYsMzcuMjksMy40NiwyNi43OWM2LjAxLTEwLjQ5LDE4LjQ1LTE1LjQ4LDMwLjA3LTEyLjA2LjE1LjA2LjMyLDAsLjQ0LS4wOSwyLjkzLTIuMzIsNi4wNC00LjM4LDkuMy02LjIuMDYtLjAzLjE1LS4wNi4yMy0uMDYsMTIuNzgsMS45NywyNC43OCw3LjQ4LDM0LjYsMTUuOTIuMTUuMTIuMi4zMi4xNS40OS0uMDMuMTctLjE3LjMyLS4zOC4zNS05LjIxLDIuMDYtMTcuOSw2LjAzLTI1LjUxLDExLjYtLjE1LjA5LS4yLjI2LS4yLjQzLjA5Ljg3LjE1LDEuNzcuMTUsMi42NC0uMDksMTIuOTYtOS42NSwyMy45Mi0yMi41MiwyNS43Ny0uMTcsMC0uMzIuMTUtLjM4LjI5LS45MywyLjIzLTEuNzQsNC41OC0yLjQxLDYuOS00LjEzLDE0LTMuNzIsMjguOTYsMS4xNiw0Mi43My4wNi4xNS4wMy4zMi0uMDYuNDMtLjA5LjEyLS4yNi4yLS40MS4ydi4wNlpNNzYuNSwxNTJjLTEyLjA5LDAtMjIuNjMtOC4yNi0yNS40OC0yMC0uMDMtLjE1LS4xNS0uMjktLjI5LS4zNS0zLjQ2LTEuMzktNi43Ny0zLjA0LTkuOTQtNC45Ni0uMDktLjA2LS4xNy0uMTQtLjItLjIzLTQuNjUtMTItNS44NC0yNS4wNS0zLjQzLTM3LjY5LjAzLS4xNy4xNy0uMzIuMzUtLjM4aC4wOWMuMTUsMCwuMjkuMDMuNDEuMTUsNi4zOSw2LjksMTQuMTUsMTIuNDEsMjIuNzgsMTYuMjEuMDYsMCwuMTIuMDMuMi4wMy4xMiwwLC4yLS4wMy4yOS0uMDksMTEuMzktOC4xNSwyNy4xOS01Ljg5LDM1LjgyLDUuMTMuMDkuMTIuMjMuMi4zOC4xN2guMDZjMi4zOC0uMzIsNC44Mi0uNzgsNy4yLTEuMzYsMTQuMjQtMy40NSwyNy4wNS0xMS4zMSwzNi41OC0yMi40MS4wOS0uMTIuMjMtLjE3LjM4LS4xNy4wOSwwLC4xOCwwLC4yMy4wNi4yLjEyLjI5LjM1LjIzLjU1LTUuNzUsMjAuMjQtMjAuNDUsMzYuNzYtMzkuOTIsNDQuODItLjE0LjA2LS4yNi4xNy0uMjkuMzUtMi43NiwxMS43Ny0xMy4yOCwyMC4xMi0yNS4zOSwyMC4xNWwtLjA2LjAzWiIvPgogICAgPHBhdGggY2xhc3M9ImNscy0zIiBkPSJNMjQzLjgzLDEzMmgtMjkuMzF2LTUxLjUyYzAtNS41OS0yLjcyLTguNjEtOC45MS04LjYxLTIuMjcsMC00LjUzLjQ1LTYuMiwxLjIxdjU4LjkyaC0yOS4zMVYxMy40aDI5LjMxdjM4LjUzYzQuMjMtMS42Niw5LjM3LTIuNzIsMTQuNS0yLjcyLDE5LjY0LDAsMjkuOTIsOS45NywyOS45MiwyOC4xdjU0LjY5Wk0zMzEuMTYsMTI3LjkzYy03Ljg2LDMuNjMtMjEuOTEsNi4wNC0zNS41MSw2LjA0LTI1LjA4LDAtMzcuNjItOS4wNy0zNy42Mi0zMS44OHYtNTEuNTJoMjkuMzF2NTIuMjhjMCw1LjE0LDIuODcsNy40LDguMzEsNy40LDIuNzIsMCw0Ljk5LS4zLDYuMi0uNzV2LTU4LjkyaDI5LjMxdjc3LjM2Wk00MTkuMjcsMTI3LjkzYy02Ljk1LDMuNDctMTkuMzQsNi4wNC0zMy42OSw2LjA0LTI3LjgsMC00Mi43Ni0xNC44MS00Mi43Ni00Mi43NiwwLTI1LjIzLDEyLjk5LTQxLjQsMzguNTMtNDEuNCwyLjg3LDAsNi41LjYsOC42MSwxLjIxVjEzLjRoMjkuMzF2MTE0LjUyWk0zODkuOTUsMTEwLjd2LTM4LjM4Yy0uOTEtLjQ1LTMuMTctLjkxLTUuMjktLjkxLTguMTYsMC0xMi41NCw3LjcxLTEyLjU0LDE5LjQ5LDAsMTMuOSw0LjUzLDIwLjQsMTIuODQsMjAuNCwxLjk2LDAsMy45My0uMTUsNC45OS0uNlpNNDYzLjUyLDEzMmgtMjkuMzFWMTMuNGgyOS4zMXYxMTguNloiLz4KICAgIDxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTUzMS41MiwxMTAuMjVjMCwxNC4wNS0xMS4xOCwyMy40Mi0zMC4zNywyMy40Mi04LjQ2LDAtMTYuOTItMS45Ni0yNC4xNy01Ljc0bDQuNTMtOS42N2M1LjQ0LDMuMDIsMTIuOTksNS4xNCwxOS40OSw1LjE0LDEwLjQyLDAsMTcuMzctNS4xNCwxNy4zNy0xMy4xNSwwLTguNjEtNi45NS0xMS45My0xNi40Ny0xNS40MS0xMS40OC00LjIzLTIyLjgxLTkuMzctMjIuODEtMjQuMDIsMC0xMi42OSw5LjgyLTIxLjkxLDI3LjA1LTIxLjkxLDguMzEsMCwxNi40NywyLjEyLDIyLjY2LDUuNzRsLTQuMzgsOC45MWMtNC41My0yLjg3LTEwLjU4LTQuODMtMTcuMDctNC44My05LjgyLDAtMTUuNDEsNS4yOS0xNS40MSwxMi4wOSwwLDguOTEsNy40LDExLjk0LDE2LjAyLDE1LjExLDEyLjA5LDQuNTMsMjMuNTcsOS4wNywyMy41NywyNC4zMlpNNTc4Ljg1LDEzMS41NWMtMS42Ni43Ni00LjgzLDEuMzYtOC4zMSwxLjM2LTEzLjI5LDAtMjEuNDUtNy4yNS0yMS40NS0yMi4wNnYtNTAuNzdoLTExLjc5di05LjUyaDExLjc5di0xOS42NGwxMi4yNC00LjA4djIzLjcyaDE3LjUzdjkuNTJoLTE3LjUzdjUwLjE2YzAsOC4zMSw1LjU5LDExLjQ4LDEyLjI0LDExLjQ4LDEuOTYsMCw0LjA4LS4zLDUuMjktLjc2djEwLjU4Wk02NDguMTMsMTI3LjkzYy01Ljc0LDMuMTctMTcuMzgsNS43NC0yOC4xLDUuNzQtMjIuMzYsMC0zMy41NC05LjUyLTMzLjU0LTI0LjkzLDAtMjMuMjcsMjUuMDgtMjYuNzQsNDkuNzEtMjguMXYtNi4xOWMwLTEyLjA5LTguMDEtMTUuODYtMTkuMzQtMTUuODYtNy41NSwwLTE2LjkyLDIuNDItMjIuMjEsNC45OWwtMy4zMi04LjkxYzYuMi0yLjg3LDE2LjQ3LTUuNzQsMjYuNTktNS43NCwxOC4yOCwwLDMwLjIyLDcuMjUsMzAuMjIsMjYuNTl2NTIuNDNaTTYzNi4xOSwxMjEuNTh2LTMyLjE4Yy0xOC4xMywxLjA2LTM3Ljc3LDIuMTItMzcuNzcsMTkuMDQsMCw5LjUyLDcuMSwxNS43MSwyMS4zLDE1LjcxLDYuMTksMCwxMy42LTEuMjEsMTYuNDctMi41N1pNNjk4LjY3LDEzMS41NWMtMS42Ni43Ni00Ljg0LDEuMzYtOC4zMSwxLjM2LTEzLjMsMC0yMS40NS03LjI1LTIxLjQ1LTIyLjA2di01MC43N2gtMTEuNzh2LTkuNTJoMTEuNzh2LTE5LjY0bDEyLjI0LTQuMDh2MjMuNzJoMTcuNTN2OS41MmgtMTcuNTN2NTAuMTZjMCw4LjMxLDUuNTksMTEuNDgsMTIuMjQsMTEuNDgsMS45NiwwLDQuMDgtLjMsNS4yOS0uNzZ2MTAuNThaTTc1OS4zNSwxMTAuMjVjMCwxNC4wNS0xMS4xOCwyMy40Mi0zMC4zNywyMy40Mi04LjQ2LDAtMTYuOTItMS45Ni0yNC4xNy01Ljc0bDQuNTMtOS42N2M1LjQ0LDMuMDIsMTIuOTksNS4xNCwxOS40OSw1LjE0LDEwLjQyLDAsMTcuMzgtNS4xNCwxNy4zOC0xMy4xNSwwLTguNjEtNi45NS0xMS45My0xNi40Ny0xNS40MS0xMS40OC00LjIzLTIyLjgyLTkuMzctMjIuODItMjQuMDIsMC0xMi42OSw5LjgyLTIxLjkxLDI3LjA0LTIxLjkxLDguMzEsMCwxNi40NywyLjEyLDIyLjY2LDUuNzRsLTQuMzgsOC45MWMtNC41My0yLjg3LTEwLjU4LTQuODMtMTcuMDctNC44My05LjgyLDAtMTUuNDEsNS4yOS0xNS40MSwxMi4wOSwwLDguOTEsNy40LDExLjk0LDE2LjAxLDE1LjExLDEyLjA5LDQuNTMsMjMuNTcsOS4wNywyMy41NywyNC4zMlpNODM2Ljg4LDg5LjdjMCwzMC42Ny0xNi4zMiw0My45Ny0zOS4xMyw0My45Ny05Ljk3LDAtMTkuNjQtMi41Ny0yNS44NC01Ljc0VjEzLjRoMTIuNjl2MzkuNThjNC4yMy0xLjk2LDEwLjczLTMuNjMsMTYuOTItMy42MywyMSwwLDM1LjM1LDE1LjI2LDM1LjM1LDQwLjM0Wk04MjQuMTksOTAuNDZjMC0xOS40OS05LjY3LTMxLjEyLTI0LjMzLTMxLjEyLTUuNDQsMC0xMS40OCwxLjM2LTE1LjI2LDMuMzJ2NTguMTdjMi43MiwxLjM2LDguMTYsMi41NywxMy43NSwyLjU3LDE0LjUsMCwyNS44NC05LjUyLDI1Ljg0LTMyLjk0Wk05MTUuODUsOTEuMjFjMCwyNC4xNy0xMi4wOSw0Mi40Ni0zNC42LDQyLjQ2cy0zNC42LTE4LjI4LTM0LjYtNDIuNDYsMTIuMDktNDIuMywzNC42LTQyLjMsMzQuNiwxOC4xMywzNC42LDQyLjNaTTkwMy4zMSw5MS4wNmMwLTE4LjczLTcuMjUtMzEuODgtMjIuMDYtMzEuODhzLTIyLjA2LDEzLjE0LTIyLjA2LDMxLjg4LDcuMjUsMzIuMTgsMjIuMDYsMzIuMTgsMjIuMDYtMTMuNDUsMjIuMDYtMzIuMThaTTEwMzcuMjQsMTMyaC0xMi41NHYtNTYuMDVjMC0xMC41OC03LjQtMTYuNzctMTcuNjctMTYuNzctNy41NiwwLTEzLjc1LDIuNzItMTcuNjgsNi45NXY2NS44N2gtMTIuNTR2LTU4LjAyYzAtOS4yMi03LjcxLTE0LjgxLTE5LjA0LTE0LjgxLTYuNSwwLTEyLjA5LDEuMjEtMTYuMTcsMi44N3Y2OS45NWgtMTIuNjlWNTQuNjVjNy44Ni0zLjMyLDE3LjUzLTUuNzQsMjguMS01Ljc0LDEyLjY5LDAsMjEuNDUsNC4yMywyNS44Myw5LjM3LDQuOTktNC42OCwxNC42Ni05LjM3LDI2LjU5LTkuMzcsMTYuNzcsMCwyNy44LDEwLjEyLDI3LjgsMjUuOTl2NTcuMTFaTTExMTguMjcsODkuN2MwLDMwLjY3LTE2LjMyLDQzLjk3LTM5LjEzLDQzLjk3LTkuOTcsMC0xOS42NC0yLjU3LTI1Ljg0LTUuNzRWMTMuNGgxMi42OXYzOS41OGM0LjIzLTEuOTYsMTAuNzMtMy42MywxNi45Mi0zLjYzLDIxLjAxLDAsMzUuMzYsMTUuMjYsMzUuMzYsNDAuMzRaTTExMDUuNTgsOTAuNDZjMC0xOS40OS05LjY3LTMxLjEyLTI0LjMzLTMxLjEyLTUuNDQsMC0xMS40OCwxLjM2LTE1LjI2LDMuMzJ2NTguMTdjMi43MiwxLjM2LDguMTYsMi41NywxMy43NSwyLjU3LDE0LjUxLDAsMjUuODQtOS41MiwyNS44NC0zMi45NFoiLz4KICA8L2c+Cjwvc3ZnPg==" alt="StatsBomb">
+  <p>Data: StatsBomb Open Data. <a href="https://github.com/therhb/Meters-gained/blob/main/METHOD.md">Method</a></p>
 </footer>
 
 </main>

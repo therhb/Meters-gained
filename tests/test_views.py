@@ -25,7 +25,16 @@ def event(index, kind, **extra):
 
 
 FILES = {
-    "matches/900/1.json": [{"match_id": 1, "match_week": 3}],
+    "matches/900/1.json": [
+        {
+            "match_id": 1,
+            "match_week": 3,
+            "home_team": {"home_team_id": 1, "home_team_name": "Reds"},
+            "away_team": {"away_team_id": 2, "away_team_name": "Blues"},
+            "home_score": 2,
+            "away_score": 0,
+        }
+    ],
     "events/1.json": [
         event(
             1,
@@ -87,6 +96,7 @@ def made_up_league(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(load, "LEAGUES_FILE", leagues)
     monkeypatch.setattr(load, "fetch", FILES.__getitem__)
+    monkeypatch.setattr(load, "RESULTS_DIR", tmp_path)
 
 
 def rows(engine, query):
@@ -100,6 +110,20 @@ def test_new_league_loads_without_code_change(engine, made_up_league):
     assert rows(engine, "select match_id, match_week, league from matches") == [(1, 3, "made-up")]
     assert rows(engine, "select count(*) from events") == [(3,)]
     assert rows(engine, "select team_name from teams") == [("Reds",)]
+
+
+def test_final_table_breaks_ties_head_to_head():
+    def match(home, away, home_score, away_score):
+        return {
+            "home_team": {"home_team_id": home, "home_team_name": f"T{home}"},
+            "away_team": {"away_team_id": away, "away_team_name": f"T{away}"},
+            "home_score": home_score,
+            "away_score": away_score,
+        }
+
+    # 1 and 2 both have 3 points; 2 has far more goals, but 1 won their match
+    table = load.final_table([match(1, 2, 1, 0), match(2, 3, 9, 0)])
+    assert [(row["team_id"], row["points"]) for row in table] == [(1, 3), (2, 3), (3, 0)]
 
 
 def test_source_traps(engine, made_up_league):

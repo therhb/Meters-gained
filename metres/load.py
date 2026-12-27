@@ -1,5 +1,6 @@
 """Download StatsBomb Open Data and keep only the typed columns of sql/schema.sql."""
 
+import csv
 import gzip
 import json
 import os
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LEAGUES_FILE = ROOT / "leagues.toml"
 SCHEMA_FILE = ROOT / "sql" / "schema.sql"
 VIEWS_FILE = ROOT / "sql" / "views.sql"
+RESULTS_DIR = ROOT / "results"
 BASE_URL = "https://raw.githubusercontent.com/statsbomb/open-data/master/data/"
 DEFAULT_DATABASE_URL = "postgresql+psycopg://metres:metres@localhost:5432/metres"
 WORKERS = 8
@@ -138,6 +140,56 @@ def load_match(engine: Engine, league: str, match: dict) -> int:
     return len(rows)
 
 
+def final_table(matches: list[dict]) -> list[dict]:
+    """League table from the match scores. Teams level on points are separated by their
+    matches against each other (points, goal difference), then by all goals.
+    """
+    games = [
+        (m["home_team"]["home_team_id"], m["away_team"]["away_team_id"],
+         m["home_score"], m["away_score"])
+        for m in matches
+    ]  # fmt: skip
+    names = {m["home_team"]["home_team_id"]: m["home_team"]["home_team_name"] for m in matches}
+    names |= {m["away_team"]["away_team_id"]: m["away_team"]["away_team_name"] for m in matches}
+
+    def record(team, among):
+        scores = [(f, a) for home, away, f, a in games if home == team and away in among]
+        scores += [(a, f) for home, away, f, a in games if away == team and home in among]
+        return {
+            "played": len(scores),
+            "points": sum(3 if f > a else int(f == a) for f, a in scores),
+            "goals_for": sum(f for f, _ in scores),
+            "goals_against": sum(a for _, a in scores),
+        }
+
+    overall = {team: record(team, names) for team in names}
+
+    def key(team):
+        level = {t for t in names if overall[t]["points"] == overall[team]["points"]}
+        direct, total = record(team, level), overall[team]
+        return (
+            total["points"],
+            direct["points"],
+            direct["goals_for"] - direct["goals_against"],
+            total["goals_for"] - total["goals_against"],
+            total["goals_for"],
+        )
+
+    return [
+        {"position": position, "team_id": team, "team": names[team], **overall[team]}
+        for position, team in enumerate(sorted(names, key=key, reverse=True), 1)
+    ]
+
+
+def write_table(league: str, matches: list[dict]) -> None:
+    rows = final_table(matches)
+    RESULTS_DIR.mkdir(exist_ok=True)
+    with (RESULTS_DIR / f"{league}_table.csv").open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, rows[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def connect(url: str | None = None, wait: int = 30, **options) -> Engine:
     """Engine for a database that answers; a just started container needs a few seconds."""
     url = url or os.environ.get("DATABASE_URL") or DEFAULT_DATABASE_URL
@@ -175,6 +227,7 @@ def create_views(engine: Engine) -> None:
 def load_league(engine: Engine, key: str, league: dict) -> tuple[int, int]:
     """Load the matches that are not in the database yet. Returns (matches, events) added."""
     matches = fetch(f"matches/{league['competition_id']}/{league['season_id']}.json")
+    write_table(key, matches)
     with engine.connect() as conn:
         done = set(conn.scalars(text("select match_id from matches")))
     todo = [m for m in matches if m["match_id"] not in done]

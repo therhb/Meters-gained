@@ -4,7 +4,7 @@ How many metres does a central midfielder gain for his team, in what way, and do
 
 **For scouting.** The project describes how a midfielder moves the ball forward and checks whether he repeats it. It helps to choose whom to watch on video. It does not say who is better.
 
-**[Key findings: one page, no statistics needed](https://therhb.github.io/Meters-gained/)**
+**[Key findings: one page, no statistics needed](https://therhb.github.io/Meters-gained/)** (also as a [PDF](docs/key-findings.pdf))
 
 ## Questions and answers
 

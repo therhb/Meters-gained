@@ -1,0 +1,21 @@
+position,team_id,team,played,points,goals_for,goals_against
+1,22,Leicester City,38,81,68,36
+2,1,Arsenal,38,71,65,36
+3,38,Tottenham Hotspur,38,70,69,35
+4,39,Manchester United,38,66,49,35
+5,36,Manchester City,38,66,71,41
+6,25,Southampton,38,63,59,41
+7,40,West Ham United,38,62,65,51
+8,24,Liverpool,38,60,63,50
+9,30,Stoke City,38,51,41,55
+10,33,Chelsea,38,50,59,53
+11,26,Swansea City,38,47,42,52
+12,29,Everton,38,47,59,55
+13,23,Watford,38,45,40,50
+14,27,West Bromwich Albion,38,43,34,48
+15,28,AFC Bournemouth,38,42,45,67
+16,31,Crystal Palace,38,42,39,51
+17,41,Sunderland,38,39,48,62
+18,37,Newcastle United,38,37,44,65
+19,56,Norwich City,38,34,39,67
+20,59,Aston Villa,38,17,27,76

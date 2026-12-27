@@ -92,6 +92,8 @@ Descriptive, no verdict. Periods are 15 minutes; stoppage time belongs to the th
 
 ![Five values by 15-minute period](results/quarters.png)
 
+The findings page also lists the highest players outside the top five clubs of the final table; this second group was added after the results were known and is display only.
+
 ## Time to shot
 
 This explains the 15 s and 30 s limits. In La Liga, 11% of the midfielders' receptions led to an open-play shot without a turnover or a stoppage, a median 18 s after the reception.

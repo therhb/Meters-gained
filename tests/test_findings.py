@@ -1,5 +1,6 @@
 """The findings page on made-up results: language rules, word limit and every verdict variant."""
 
+import os
 import re
 from html.parser import HTMLParser
 from itertools import product
@@ -59,7 +60,9 @@ class Page(HTMLParser):
         self.everything.append(data)
 
 
-def results(speed="lower", repeat="repeatable", q3=("higher",) * 4, disagree=False):
+def results(
+    speed="lower", repeat="repeatable", q3=("higher",) * 4, disagree=False, xg=("higher", "lower")
+):
     """Made-up result files in the shape `run` writes them."""
 
     def number(value):
@@ -85,7 +88,14 @@ def results(speed="lower", repeat="repeatable", q3=("higher",) * 4, disagree=Fal
                 for i in range(14)
             ],
         },
-        "q2": {"quick_minus_slow": {"total_15": {"verdict": speed}}, "bins": bins},
+        "q2": {
+            "quick_minus_slow": {
+                "total_15": {"verdict": speed},
+                "xg_15": {"verdict": xg[0]},
+                "xg_30": {"verdict": xg[1]},
+            },
+            "bins": bins,
+        },
         "q3": {
             "table": [
                 {"bin": label, **{k: number(2.34) for k in ("xg_15", "xg_30")}}
@@ -102,7 +112,10 @@ def results(speed="lower", repeat="repeatable", q3=("higher",) * 4, disagree=Fal
     players = pd.DataFrame(
         {
             "player": [f"Player {i}" for i in range(8)],
+            "player_id": range(8),
+            "team_id": 1,
             "team": "Reds",
+            "n": 600,
             "direct_m": range(8),
             "pass_m_percentile": [0, 10, 20, 30, 40, 50, 60, 100],
             "carry_m_percentile": [5] * 8,
@@ -110,7 +123,8 @@ def results(speed="lower", repeat="repeatable", q3=("higher",) * 4, disagree=Fal
             "release_time": [1.25] * 7 + [None],
         }
     )
-    return summary, players
+    table = pd.DataFrame({"position": range(1, 9), "team_id": range(1, 9)})
+    return summary, players, table, "made-up"
 
 
 def check_language(html: str) -> None:
@@ -134,7 +148,7 @@ def check_language(html: str) -> None:
 def test_speed_and_repeat_variants_render_within_the_rules(speed, repeat, disagree):
     html = findings.render(*results(speed, repeat, disagree=disagree))
     check_language(html)
-    assert findings.ANSWER_SPEED[speed] in Page(html).paragraphs[2]
+    assert findings.ANSWER_SPEED[speed] in Page(html).paragraphs[3]
     assert ("Who stands out" in html) == (repeat != "not repeatable")
     assert ("should not be used to choose players" in html) == (repeat == "not repeatable")
     assert ("Take care" in html) == disagree
@@ -144,6 +158,15 @@ def test_speed_and_repeat_variants_render_within_the_rules(speed, repeat, disagr
 def test_every_chances_variant_renders_within_the_rules(q3):
     for disagree in (False, True):
         check_language(findings.render(*results(q3=q3, disagree=disagree)))
+
+
+@pytest.mark.parametrize("xg", product(VERDICTS, repeat=2))
+def test_every_speed_xg_verdict_renders_within_the_rules(xg):
+    html = findings.render(*results(xg=xg))
+    check_language(html)
+    assert findings.speed_xg(results(xg=xg)[0]["q2"]) in Page(html).paragraphs
+    if xg == ("no detectable difference",) * 2:
+        assert "We found no detectable difference in chances (xG" in html
 
 
 def test_sections_come_in_order_and_the_page_is_self_contained():
@@ -170,11 +193,69 @@ def test_halves_show_the_first_half_extremes_whatever_happens_later():
     assert lowest == [f"Player {i}" for i in (4, 3, 2, 1, 0)]
 
 
+def club_players():
+    """Clubs 1 to 7 by position. Players 0-4 are the best; player 5 also played for club 6."""
+    rows = [(i, 1 + i % 2, 600, 100 - i) for i in range(5)]
+    rows += [(5, 1, 900, 50), (5, 6, 500, 90), (6, 5, 600, 80), (7, 6, 600, 40)]
+    rows += [(8, 7, 500, 45), (8, 2, 800, 30), (9, 6, 600, 20), (10, 7, 600, 10)]
+    rows += [(11, 6, 600, 5), (12, 7, 600, 1), (13, 6, 600, 0)]
+    players = pd.DataFrame(rows, columns=["player_id", "team_id", "n", "direct_m"])
+    players["player"] = "Player " + players["player_id"].astype(str)
+    players["team"] = "Club " + players["team_id"].astype(str)
+    players["lost"] = range(len(players))
+    players["pass_m_percentile"] = 100.0
+    players["carry_m_percentile"] = 5.0
+    players["release_time"] = None
+    table = pd.DataFrame({"position": range(7, 0, -1), "team_id": range(7, 0, -1)})
+    return players, table
+
+
+def test_the_second_group_leaves_out_top_clubs_and_players_already_shown():
+    first, second = findings.standouts(*club_players())
+    assert [r["player"] for r in first["rows"]] == [f"Player {i}" for i in range(5)]
+    # 5 and 8 count for the club with more receptions, which is a top five club; 6 is at one too
+    assert [r["player"] for r in second["rows"]] == [f"Player {i}" for i in (7, 9, 10, 11, 12)]
+
+
 def test_percentiles_stop_at_99_and_losses_are_reversed():
-    rows = findings.standouts(results()[1])
-    assert rows[0]["player"] == "Player 7" and rows[0]["percentiles"][0] == 99
-    assert rows[0]["percentiles"][2] == 0  # most losses
-    assert rows[0]["release"] == "-"
+    top = findings.standouts(*club_players())[0]["rows"][0]
+    assert top["percentiles"][0] == 99
+    assert top["percentiles"][2] > 90  # fewest losses
+    assert top["release"] == "-"
+
+
+def test_links_work_from_github_pages():
+    html = findings.render(*results())
+    assert 'href="key-findings.pdf">Download PDF' in html
+    assert f'href="{findings.REPO_URL}results/made-up_players.csv"' in html
+    assert f'href="{findings.METHOD_URL}"' in html
+
+
+def test_long_gains_are_shown_next_to_square_or_backward_ones():
+    made_up = results()
+    made_up[0]["q3"]["table"][0]["xg_15"]["value"] = 0.29
+    made_up[0]["q3"]["table"][0]["xg_30"]["value"] = 1.25
+    text = " ".join(Page(findings.render(*made_up)).paragraphs)
+    assert "2.3 after long gains, 0.3 after square or back." in text
+    assert "Within 30 seconds: 2.3 and 1.2." in text
+
+
+def test_without_a_browser_the_page_is_still_written(monkeypatch, tmp_path):
+    monkeypatch.setattr(findings, "PAGE_FILE", tmp_path / "index.html")
+    monkeypatch.setattr(findings, "find_browser", lambda: None)
+    message = findings.build()
+    assert "PDF skipped: no Edge or Chrome found" in message and "\n" not in message
+    assert (tmp_path / "index.html").exists()
+    assert not (tmp_path / findings.PDF_NAME).exists()
+
+
+@pytest.mark.skipif(
+    "CI" in os.environ or findings.find_browser() is None, reason="needs a local Edge or Chrome"
+)
+def test_the_pdf_has_at_most_two_pages(tmp_path):
+    pdf = tmp_path / findings.PDF_NAME
+    assert findings.write_pdf(findings.PAGE_FILE, pdf) is None
+    assert 1 <= len(re.findall(rb"/Type\s*/Page\b", pdf.read_bytes())) <= 2
 
 
 def test_the_committed_page_follows_the_rules():

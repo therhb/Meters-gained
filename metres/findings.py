@@ -1,4 +1,5 @@
 """The findings page for scouts, built from the result files alone. No database, no AI.
+The PDF is the same page printed by Edge or Chrome, if one is installed.
 
 Every verdict has its own sentence template and the code picks it. The wording rules (allowed
 words, word limit, numbers per paragraph) are checked in tests/test_findings.py.
@@ -6,6 +7,11 @@ words, word limit, numbers per paragraph) are checked in tests/test_findings.py.
 
 import base64
 import json
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
 
 import pandas as pd
 from jinja2 import Environment
@@ -16,8 +22,11 @@ from metres import load, metric
 PAGE_FILE = load.ROOT / "docs" / "index.html"
 LOGO_FILE = load.ROOT / "results" / "statsbomb.svg"
 # absolute: GitHub Pages serves docs/ only, so a relative link would not reach METHOD.md
-METHOD_URL = "https://github.com/therhb/Meters-gained/blob/main/METHOD.md"
+REPO_URL = "https://github.com/therhb/Meters-gained/blob/main/"
+METHOD_URL = REPO_URL + "METHOD.md"
+PDF_NAME = "key-findings.pdf"
 TOP = 5
+TOP_CLUBS = 5
 NO_DIFFERENCE = "no detectable difference"
 
 # ---- sentence templates, one per verdict ----
@@ -28,7 +37,7 @@ ANSWER_SPEED = {
     NO_DIFFERENCE: "We cannot tell whether speed matters.",
 }
 ANSWER_REPEAT = {
-    "repeatable": "A midfielder's own metres are a habit that lasts through the season.",
+    "repeatable": "Players repeat their own metres across the season.",
     "weak signal": "A midfielder's own metres probably repeat, but only loosely.",
     "not repeatable": "A midfielder's own metres do not repeat through the season.",
 }
@@ -46,13 +55,19 @@ REPEAT_BOX = {
     "not repeatable": "No, players do not repeat it.",
 }
 XG = "xG, the chance that a shot becomes a goal"
+SPEED_XG = {
+    "higher": f"Chances ({XG}) were clearly higher after quick balls.",
+    "lower": f"Chances ({XG}) were clearly lower after quick balls.",
+    NO_DIFFERENCE: f"We found no detectable difference in chances ({XG}).",
+}
+SPEED_XG_WORD = {"higher": "clearly higher", "lower": "clearly lower", NO_DIFFERENCE: NO_DIFFERENCE}
 CHANCES_ALL = {
-    "higher": f"<b>Yes, clearly:</b> moving the ball forward, above all over 20 metres, was "
-    f"followed by more {XG}.",
-    "lower": f"<b>No:</b> moving the ball forward, even over 20 metres, was clearly followed "
-    f"by less {XG}.",
-    NO_DIFFERENCE: f"<b>We cannot tell</b> whether moving the ball forward, even over 20 metres, "
-    f"changes {XG}.",
+    "higher": "<b>Yes, clearly:</b> moving the ball forward, above all over 20 metres, was "
+    "followed by more xG.",
+    "lower": "<b>No:</b> moving the ball forward, even over 20 metres, was clearly followed "
+    "by less xG.",
+    NO_DIFFERENCE: "<b>We cannot tell</b> whether moving the ball forward, even over 20 metres, "
+    "changes xG.",
 }
 CHANCES_WORD = {"higher": "clearly more", "lower": "clearly less", NO_DIFFERENCE: "we cannot tell"}
 USE = {
@@ -69,6 +84,17 @@ def whole(value: float) -> str:
     return str(int(round(value)))  # int() also turns "-0" into "0"
 
 
+def speed_xg(q2: dict) -> str:
+    """The xG verdict of quick against slow, after 15 and 30 seconds."""
+    short, long = (q2["quick_minus_slow"][f"xg_{s}"]["verdict"] for s in (15, 30))
+    if short == long:
+        return SPEED_XG[short]
+    return (
+        f"Chances ({XG}) after quick balls: {SPEED_XG_WORD[short]} after 15 seconds, "
+        f"{SPEED_XG_WORD[long]} after 30."
+    )
+
+
 def chances(q3: dict) -> list[str]:
     """The verdict part of "Do metres bring chances?", as one or two paragraphs."""
     verdicts = q3["verdicts"]
@@ -83,7 +109,7 @@ def chances(q3: dict) -> list[str]:
         return f"{CHANCES_WORD[short]} after 15 seconds, {CHANCES_WORD[long]} after 30"
 
     return [
-        f"<b>It depends.</b> For {XG}, forward against square or back: {words('forward')}.",
+        f"<b>It depends.</b> For xG, forward against square or back: {words('forward')}.",
         f"Over 20 metres against shorter gains: {words('over_20')}.",
     ]
 
@@ -160,8 +186,10 @@ def halves(players: list[dict]) -> dict:
     return {"groups": shown, "low": whole(low), "high": whole(high), "alt": alt}
 
 
-def standouts(players: pd.DataFrame) -> list[dict]:
-    """The highest direct metres after allowing for team style, with their percentiles."""
+def standouts(players: pd.DataFrame, table: pd.DataFrame) -> list[dict]:
+    """Two groups by direct metres after allowing for team style: the highest in the league,
+    then the next highest from clubs outside the top of the final table.
+    """
     # lost is reversed, so that higher means fewer losses
     keeps = (
         100 * (players["lost"].rank(method="min", ascending=False) - 1) / players["lost"].count()
@@ -170,21 +198,30 @@ def standouts(players: pd.DataFrame) -> list[dict]:
     def percentile(value):
         return None if pd.isna(value) else min(int(round(value)), 99)
 
-    rows = []
-    for i, p in players.nlargest(TOP, "direct_m").iterrows():
-        rows.append(
-            {
-                "player": p["player"],
-                "team": p["team"],
-                "percentiles": [
-                    percentile(p["pass_m_percentile"]),
-                    percentile(p["carry_m_percentile"]),
-                    percentile(keeps[i]),
-                ],
-                "release": "-" if pd.isna(p["release_time"]) else f"{p['release_time']:.1f}",
-            }
+    def row(i, p):
+        return {
+            "player": p["player"],
+            "team": p["team"],
+            "percentiles": [
+                percentile(p["pass_m_percentile"]),
+                percentile(p["carry_m_percentile"]),
+                percentile(keeps[i]),
+            ],
+            "release": "-" if pd.isna(p["release_time"]) else f"{p['release_time']:.1f}",
+        }
+
+    # a player with two clubs counts once, for the one with more receptions
+    once = players.sort_values("n", ascending=False, kind="stable").drop_duplicates("player_id")
+    highest = once.nlargest(TOP, "direct_m")
+    top_clubs = set(table.nsmallest(TOP_CLUBS, "position")["team_id"])
+    others = once[~once["team_id"].isin(top_clubs) & ~once.index.isin(highest.index)]
+    return [
+        {"title": title, "rows": [row(i, p) for i, p in group.iterrows()]}
+        for title, group in (
+            ("Highest in the league", highest),
+            ("Highest outside the top five clubs", others.nlargest(TOP, "direct_m")),
         )
-    return rows
+    ]
 
 
 # ---- page ----
@@ -207,6 +244,8 @@ TEMPLATE = """<!doctype html>
   a { color: var(--blue); }
   .kicker { color: var(--muted); font-size: 14px; }
   .answer { font-size: 18px; }
+  .download { font-size: 14px; text-align: right; margin: 0; }
+  th.group { color: var(--ink); font-size: 13px; padding-top: 10px; }
   figure { margin: 8px 0 12px; font-size: 13px; line-height: 1.25; }
   svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
   svg text { font: 13px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -257,7 +296,10 @@ TEMPLATE = """<!doctype html>
     h1 { font-size: 21px; margin-bottom: 8px; }
     h2 { font-size: 15px; margin: 13px 0 5px; }
     .answer { font-size: 14px; }
-    svg { max-width: 360px; }
+    svg { max-width: 300px; }
+    .download { display: none; }
+    th, td { padding: 3px; }
+    th.group { padding-top: 6px; }
     figure { margin: 4px 0 8px; font-size: 11.5px; }
     .row { padding: 1.5px 0; }
     .track { height: 14px; }
@@ -267,7 +309,7 @@ TEMPLATE = """<!doctype html>
     .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
     .new-page { break-before: page; }
     .new-page h2 { margin-top: 0; }
-    section, figure, tr { break-inside: avoid; }
+    section, figure, table, tr { break-inside: avoid; }
     .credit { margin-top: 16px; }
   }
 </style>
@@ -276,6 +318,7 @@ TEMPLATE = """<!doctype html>
 <main>
 
 <header>
+  <p class="download"><a href="{{ pdf_name }}">Download PDF</a></p>
   <p class="kicker">Key findings: {{ name }}</p>
   <h1>How much ground does a midfielder gain, and does speed matter?</h1>
   <p class="answer"><b>{{ answer }}</b> {{ answer_repeat }}</p>
@@ -283,7 +326,7 @@ TEMPLATE = """<!doctype html>
 
 <section>
   <h2>What we counted</h2>
-  <p>We followed each ball a central midfielder received in the first 70 metres.</p>
+  <p>We followed every ball central midfielders received in the first 70 metres.</p>
   <figure>
     <svg viewBox="0 0 340 232" role="img" aria-label="Drawing of a pitch. A midfielder receives
       the ball near the own box and passes it to the halfway line: direct metres. A teammate
@@ -321,6 +364,7 @@ TEMPLATE = """<!doctype html>
 <section>
   <h2>Does it matter how fast they play?</h2>
   <p>{{ release_sentence }}</p>
+  <p>{{ speed_xg }}</p>
   <p>Players with more space can wait longer.</p>
   <figure class="release" role="img" aria-label="{{ release.alt }}">
     <div class="legend">
@@ -347,7 +391,7 @@ TEMPLATE = """<!doctype html>
 
 <section>
   <h2>Do players repeat it?</h2>
-  <p>Chosen on the first half, so the second is a fair check. Figures allow for position and team
+  <p>Chosen on the first half; the second checks them. Adjusted for position and team
     style.</p>
   <figure class="halves" role="img" aria-label="{{ halves.alt }}">
     <div class="legend">
@@ -388,12 +432,14 @@ TEMPLATE = """<!doctype html>
 {% if standouts %}
 <section class="new-page">
   <h2>Who stands out</h2>
-  <p>A percentile of 90 means higher than 90 out of 100 midfielders compared. For keeping the
-    ball, higher means fewer losses.</p>
+  <p>Percentile 90 means higher than 90 out of 100 midfielders compared. Fewer
+    losses rank higher. The lower group skips top-five clubs.</p>
   <table>
     <tr><th>Player</th><th>By pass</th><th>By carry</th><th>Keeps the ball</th>
       <th>Release time, s</th></tr>
-    {% for row in standouts %}
+    {% for group in standouts %}
+    <tr><th class="group" colspan="5">{{ group.title }}</th></tr>
+    {% for row in group.rows %}
     <tr>
       <td>{{ row.player }}<small>{{ row.team }}</small></td>
       {% for p in row.percentiles %}
@@ -402,7 +448,9 @@ TEMPLATE = """<!doctype html>
       <td>{{ row.release }}</td>
     </tr>
     {% endfor %}
+    {% endfor %}
   </table>
+  <p><a href="{{ players_url }}">All midfielders (CSV)</a></p>
 </section>
 {% endif %}
 
@@ -411,9 +459,11 @@ TEMPLATE = """<!doctype html>
   {% for sentence in chances %}
   <p>{{ sentence }}</p>
   {% endfor %}
-  <p>After those long gains, xG per hundred kept balls was {{ long.xg_15 }} within 15 seconds and
-    {{ long.xg_30 }} within 30.</p>
-  <p>By then the ball was lost in {{ long.loss_15 }} and {{ long.loss_30 }} of a hundred cases.</p>
+  <p>xG per hundred kept balls within 15 seconds: {{ long.xg_15 }} after long gains,
+    {{ back.xg_15 }} after square or back.</p>
+  <p>Within 30 seconds: {{ long.xg_30 }} and {{ back.xg_30 }}.</p>
+  <p>By then, long gains lost the ball in {{ long.loss_15 }} and {{ long.loss_30 }} per
+    hundred.</p>
   {% if disagreement %}
   <p><b>Take care:</b> counting lost balls too changes part of this.</p>
   {% endif %}
@@ -426,14 +476,13 @@ TEMPLATE = """<!doctype html>
   </section>
   <section>
     <h2>What this does not tell you</h2>
-    <p>It shows a style, not how good a player is. It has no running data and covers one
-      season.</p>
+    <p>It shows style, not quality. One season, no running data.</p>
   </section>
 </div>
 
 <footer class="credit">
   <img src="{{ logo }}" alt="StatsBomb">
-  <p>Data: StatsBomb Open Data. <a href="{{ method_url }}">Method (METHOD.md)</a></p>
+  <p>Data: StatsBomb Open Data. <a href="{{ method_url }}">Method</a></p>
 </footer>
 
 </main>
@@ -442,7 +491,13 @@ TEMPLATE = """<!doctype html>
 """
 
 
-def render(summary: dict, players: pd.DataFrame) -> str:
+def render(
+    summary: dict,
+    players: pd.DataFrame,
+    table: pd.DataFrame,
+    league: str,
+    pdf_name: str = PDF_NAME,
+) -> str:
     q1, q2, q3 = summary["q1"], summary["q2"], summary["q3"]
     speed = q2["quick_minus_slow"]["total_15"]["verdict"]
     direct = q1["stability"]["direct_m"]
@@ -450,6 +505,8 @@ def render(summary: dict, players: pd.DataFrame) -> str:
     longest = next(row for row in q3["table"] if row["bin"] == metric.METRE_BINS[-1])
     long = {f"xg_{s}": f"{longest[f'xg_{s}']['value']:.1f}" for s in (15, 30)}
     long |= {f"loss_{s}": whole(longest[f"loss_{s}"]["value"]) for s in (15, 30)}
+    backwards = next(row for row in q3["table"] if row["bin"] == metric.METRE_BINS[0])
+    back = {f"xg_{s}": f"{backwards[f'xg_{s}']['value']:.1f}" for s in (15, 30)}
     logo = base64.b64encode(LOGO_FILE.read_bytes()).decode("ascii")
     r = direct["correlation"]
 
@@ -459,20 +516,73 @@ def render(summary: dict, players: pd.DataFrame) -> str:
         answer=ANSWER_SPEED[speed],
         answer_repeat=ANSWER_REPEAT[repeat],
         release_sentence=Markup(RELEASE[speed]),
+        speed_xg=speed_xg(q2),
         release=bars(q2["bins"]),
         halves=halves(q1["halves_direct_m"]),
         repeat_box=REPEAT_BOX[repeat],
         correlation="not available" if r is None else f"{r:.2f}",
         compared=direct["players"],
         # names would mean little if the trait does not repeat
-        standouts=standouts(players) if repeat != "not repeatable" else [],
+        standouts=standouts(players, table) if repeat != "not repeatable" else [],
         chances=[Markup(sentence) for sentence in chances(q3)],
         long=long,
+        back=back,
+        pdf_name=pdf_name,
+        players_url=f"{REPO_URL}results/{league}_players.csv",
         disagreement=bool(q3["disagreements"]),
         use=USE[repeat],
         logo=f"data:image/svg+xml;base64,{logo}",
         method_url=METHOD_URL,
     )
+
+
+def find_browser() -> str | None:
+    """Edge or Chrome already on this computer."""
+    for name in ("msedge", "microsoft-edge", "google-chrome", "chrome", "chromium",
+                 "chromium-browser"):  # fmt: skip
+        if found := shutil.which(name):
+            return found
+    places = [
+        Path(os.environ[variable]) / program
+        for variable in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA")
+        if variable in os.environ
+        for program in (
+            "Microsoft/Edge/Application/msedge.exe",
+            "Google/Chrome/Application/chrome.exe",
+        )  # fmt: skip
+    ]
+    places += [
+        Path("/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"),
+        Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+    ]
+    return next((str(place) for place in places if place.is_file()), None)
+
+
+def write_pdf(page: Path, pdf: Path) -> str | None:
+    """Print the page to PDF. Returns why it was skipped, or None."""
+    browser = find_browser()
+    if browser is None:
+        return "no Edge or Chrome found"
+    # a fresh profile, so an open browser window does not take over the call
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
+        printed = Path(temporary) / pdf.name
+        command = [
+            browser,
+            "--headless",
+            "--disable-gpu",
+            "--no-pdf-header-footer",
+            f"--user-data-dir={Path(temporary) / 'profile'}",
+            f"--print-to-pdf={printed}",
+            page.resolve().as_uri(),
+        ]
+        try:
+            subprocess.run(command, capture_output=True, timeout=120)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            return f"the browser failed ({type(error).__name__})"
+        if not printed.is_file():
+            return "the browser wrote no file"
+        shutil.move(printed, pdf)
+    return None
 
 
 def build(league: str | None = None) -> str:
@@ -483,13 +593,27 @@ def build(league: str | None = None) -> str:
 
     summary_path = metric.RESULTS_DIR / f"{league}_summary.json"
     players_path = metric.RESULTS_DIR / f"{league}_players.csv"
+    table_path = metric.RESULTS_DIR / f"{league}_table.csv"
     if not summary_path.exists() or not players_path.exists():
         raise load.LoadError(f"No results. Run: python -m metres run --league {league}")
+    if not table_path.exists():
+        raise load.LoadError(f"No final table. Run: python -m metres load --league {league}")
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     players = pd.read_csv(players_path, encoding="utf-8")
+    table = pd.read_csv(table_path, encoding="utf-8")
 
-    path = PAGE_FILE if league == holdout else metric.RESULTS_DIR / f"{league}_findings.html"
+    if league == holdout:
+        path, pdf = PAGE_FILE, PAGE_FILE.parent / PDF_NAME
+    else:
+        path = metric.RESULTS_DIR / f"{league}_findings.html"
+        pdf = path.with_suffix(".pdf")
     path.parent.mkdir(exist_ok=True)
-    path.write_text(render(summary, players), encoding="utf-8", newline="\n")
+    html = render(summary, players, table, league, pdf.name)
+    path.write_text(html, encoding="utf-8", newline="\n")
     written = f"{path.parent.name}/{path.name}"
-    return f"Wrote {written} for {summary['name']}. Next: open {written} in a browser"
+    skipped = write_pdf(path, pdf)
+    if skipped:
+        done = f"Wrote {written} for {summary['name']}, PDF skipped: {skipped}."
+    else:
+        done = f"Wrote {written} and {pdf.parent.name}/{pdf.name} for {summary['name']}."
+    return f"{done} Next: open {written} in a browser"
