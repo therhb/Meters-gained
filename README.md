@@ -6,19 +6,21 @@ How many metres does a central midfielder gain for his team, in what way, and do
 
 **[Key findings: one page, no statistics needed](https://therhb.github.io/Meters-gained/)** (also as a [PDF](docs/key-findings.pdf))
 
+In La Liga 2015/16 a midfielder gained 4.0 m per reception himself, and the team added 10.5 m within 15 seconds.
+
 ## Questions and answers
 
 | Question | Answer (La Liga 2015/16) |
 |---|---|
-| Does a midfielder repeat it through the season? | Yes for metres gained and release time (correlation 0.60 and 0.80 between the two halves of the season, 1 being a perfect match), only weakly for ball losses (0.38). |
-| Does it matter how fast he plays the ball? | Yes: from similar places, passes within 1 s were followed by 53 fewer metres per 10 receptions after 15 s than passes after more than 2 s, which is not proof of cause. |
-| Do the metres turn into chances (xG after 15 and 30 s, ball not lost)? | Yes: the further forward he sent the ball (a failed pass counts to where it ended), above all over 20 m, the more xG followed, with attacks with a loss left out or counted as zero. Over 20 m the ball was also lost more often within 30 s (45 against 42 in 100 for balls not sent forward). |
+| Does a midfielder repeat it through the season? | Yes for own metres and release time (correlation 0.60 and 0.80 between the two halves of the season, 1 being a perfect match), only weakly for ball losses (0.38). |
+| Does it matter how fast he plays the ball? | Yes: from similar places, passes within 1 s were followed by 5.3 fewer metres per reception after 15 s than passes after more than 2 s, which is not proof of cause. No difference in chances (xG) was detected. |
+| Do the metres turn into chances? | Yes: balls sent over 20 m forward were followed by about twice the xG of balls not sent forward (2.8 against 1.3 per 100 attacks without a loss, within 30 s). They were also lost slightly more often (45 against 42 in 100). |
 
-*Direct metres:* gained by his own pass or carry. *Indirect metres:* added by teammates before the opponent takes the ball, up to 15 seconds after he received it. Only receptions in the first 70 m of the pitch count.
+*Own metres:* gained by his own pass or carry. *Teammates' metres:* what the team adds next, before the opponent takes the ball, up to 15 seconds after he received it. Only receptions in the first 70 m of the pitch count.
 
-![Metres gained by release time](results/time_and_metres.png)
+<img src="results/time_and_metres.png" alt="Own metres and teammates' metres per reception by release time" width="600">
 
-The method was built on the Premier League, frozen, and then tested once on La Liga with rules set in advance: 760 matches, 2.6 million events. Details, checks and limitations are in [METHOD.md](METHOD.md).
+The method was built on the Premier League, frozen, and then tested on La Liga: 760 matches, 2.6 million events. The grouping used for chances was refined afterwards (method-v2). Details, checks and limitations are in [METHOD.md](METHOD.md).
 
 ## Run it
 

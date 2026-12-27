@@ -391,9 +391,9 @@ TEMPLATE = """<!doctype html>
     h2 { font-size: 15px; margin: 10px 0 4px; }
     p { margin-bottom: 5px; }
     .answer { font-size: 14px; }
-    svg { max-width: 262px; }
+    svg { max-width: 246px; }
     svg text { font-size: 14px; }
-    .chart svg { max-width: 310px; }
+    .chart svg { max-width: 290px; }
     .figures { grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
     .figure b { font-size: 23px; }
     .figure p, .note { font-size: 11px; }
@@ -443,8 +443,8 @@ TEMPLATE = """<!doctype html>
 <section>
   <h2>What we counted</h2>
   <p>We followed every ball central midfielders received in the first 70 metres.</p>
-  <p>Own metres come from his own pass or carry; teammates&#8217; metres are what they add next,
-    before the opponent wins the ball.</p>
+  <p>Own metres come from his own pass or carry; teammates&#8217; metres are what the team adds
+    next, before the opponent wins the ball.</p>
   <figure>
     <svg viewBox="0 0 340 232" role="img" aria-label="Drawing of a pitch. A midfielder receives
       the ball near the own box and passes it to the halfway line: own metres. A teammate

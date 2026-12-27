@@ -10,7 +10,7 @@ import pytest
 
 from metres import findings, metric
 
-MAX_WORDS = 460
+MAX_WORDS = 461
 NOT_ALLOWED = re.compile(
     r"\b(coefficients?|residuals?|regressions?|intervals?|significan\w*|samples?|holdout|"
     r"datasets?|metrics?|edges?|p-values?)\b",

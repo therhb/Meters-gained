@@ -33,10 +33,11 @@ def save(figure: Figure, path: Path) -> None:
 
 
 def time_and_metres(summary: dict, path: Path) -> None:
-    """(a) direct and indirect metres after 15 s per release time, losses under each bar."""
+    """(a) own and teammates' metres after 15 s per release time, losses under each bar."""
     bins = summary["q2"]["bins"]
-    direct = [b["direct_m"]["value"] for b in bins]
-    indirect = [b["indirect_15"]["value"] for b in bins]
+    # the results hold metres per 10 receptions; the chart shows them per reception
+    direct = [b["direct_m"]["value"] / 10 for b in bins]
+    indirect = [b["indirect_15"]["value"] / 10 for b in bins]
     # parts of opposite sign start at zero instead of covering each other
     base = [d if d * i > 0 else 0 for d, i in zip(direct, indirect, strict=True)]
 
@@ -44,26 +45,26 @@ def time_and_metres(summary: dict, path: Path) -> None:
     ax = figure.subplots()
     x = range(len(bins))
     edge = {"edgecolor": "white", "linewidth": 1.5, "width": 0.62}
-    ax.bar(x, direct, color=BLUE, label="Direct metres", **edge)
-    ax.bar(x, indirect, bottom=base, color=TINT, label="Indirect metres", **edge)
+    ax.bar(x, direct, color=BLUE, label="Own metres", **edge)
+    ax.bar(x, indirect, bottom=base, color=TINT, label="Teammates' metres", **edge)
     ax.axhline(0, color=MUTED, linewidth=0.8)
     top = max(max(d, b + i, 0) for d, b, i in zip(direct, base, indirect, strict=True))
     bottom = min(min(d, i, 0) for d, i in zip(direct, indirect, strict=True))
     for n, b in enumerate(bins):
         for value, low, colour in ((direct[n], 0, "white"), (indirect[n], base[n], INK)):
             if abs(value) > 0.07 * (top - bottom):  # only where the number fits
-                ax.text(n, low + value / 2, f"{value:.0f}", ha="center", va="center",
+                ax.text(n, low + value / 2, f"{value:.1f}", ha="center", va="center",
                         color=colour, fontsize=11)  # fmt: skip
-        total = b["total_15"]["value"]
+        total = b["total_15"]["value"] / 10
         height = max(direct[n], base[n] + indirect[n], 0)
-        ax.text(n, height + 0.02 * (top - bottom), f"total {total:.0f}", ha="center",
+        ax.text(n, height + 0.02 * (top - bottom), f"total {total:.1f}", ha="center",
                 va="bottom", color=INK, fontsize=11, fontweight="bold")  # fmt: skip
     ax.set_ylim(bottom * 1.1, top * 1.12)
     ax.set_xticks(list(x), [f"{b['bin']}\n{b['lost']['value']:.0f} lost" for b in bins])
     ax.set_xlabel(
         "Release time (below each bar: losses per 100 receptions)", color=MUTED, fontsize=11
     )
-    ax.set_ylabel("Metres per 10 receptions, after 15 s", color=MUTED, fontsize=11)
+    ax.set_ylabel("Metres per reception with a pass, after 15 s", color=MUTED, fontsize=11)
     ax.yaxis.grid(True, color=GRID)
     style(ax)
     figure.legend(loc="outside upper left", ncols=2, frameon=False, fontsize=11)
