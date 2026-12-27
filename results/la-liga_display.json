@@ -1,0 +1,243 @@
+{
+ "league_average": {
+  "direct_m": 3.9752,
+  "pass_m": 2.3031,
+  "carry_m": 1.6721,
+  "indirect_15": 10.5348,
+  "total_15": 14.5091,
+  "release_time": 1.3572,
+  "lost": 12.7406,
+  "xg_30": 1.7185
+ },
+ "xg_30_repeat": {
+  "correlation": -0.0305,
+  "players": 19
+ },
+ "players": [
+  {
+   "player_id": 6595,
+   "team_id": 207,
+   "xg_30": 1.7956
+  },
+  {
+   "player_id": 6384,
+   "team_id": 212,
+   "xg_30": 1.5188
+  },
+  {
+   "player_id": 5216,
+   "team_id": 217,
+   "xg_30": 2.3133
+  },
+  {
+   "player_id": 5463,
+   "team_id": 220,
+   "xg_30": 2.9733
+  },
+  {
+   "player_id": 5574,
+   "team_id": 220,
+   "xg_30": 2.6598
+  },
+  {
+   "player_id": 6671,
+   "team_id": 210,
+   "xg_30": 1.2304
+  },
+  {
+   "player_id": 6899,
+   "team_id": 210,
+   "xg_30": 1.7098
+  },
+  {
+   "player_id": 10802,
+   "team_id": 207,
+   "xg_30": 1.9278
+  },
+  {
+   "player_id": 26848,
+   "team_id": 360,
+   "xg_30": 1.3183
+  },
+  {
+   "player_id": 6751,
+   "team_id": 207,
+   "xg_30": 1.1815
+  },
+  {
+   "player_id": 8234,
+   "team_id": 223,
+   "xg_30": 1.1865
+  },
+  {
+   "player_id": 5737,
+   "team_id": 213,
+   "xg_30": 0.9485
+  },
+  {
+   "player_id": 6771,
+   "team_id": 222,
+   "xg_30": 1.8465
+  },
+  {
+   "player_id": 6797,
+   "team_id": 209,
+   "xg_30": 1.8847
+  },
+  {
+   "player_id": 5671,
+   "team_id": 218,
+   "xg_30": 0.9395
+  },
+  {
+   "player_id": 6599,
+   "team_id": 1049,
+   "xg_30": 1.011
+  },
+  {
+   "player_id": 6389,
+   "team_id": 215,
+   "xg_30": 1.2257
+  },
+  {
+   "player_id": 27341,
+   "team_id": 209,
+   "xg_30": 1.8373
+  },
+  {
+   "player_id": 6580,
+   "team_id": 223,
+   "xg_30": 1.0909
+  },
+  {
+   "player_id": 6867,
+   "team_id": 214,
+   "xg_30": 1.6522
+  },
+  {
+   "player_id": 5582,
+   "team_id": 219,
+   "xg_30": 1.6127
+  },
+  {
+   "player_id": 5199,
+   "team_id": 212,
+   "xg_30": 1.4206
+  },
+  {
+   "player_id": 27346,
+   "team_id": 218,
+   "xg_30": 1.0983
+  },
+  {
+   "player_id": 3610,
+   "team_id": 208,
+   "xg_30": 1.2737
+  },
+  {
+   "player_id": 5203,
+   "team_id": 217,
+   "xg_30": 2.1865
+  },
+  {
+   "player_id": 24149,
+   "team_id": 221,
+   "xg_30": 1.1547
+  },
+  {
+   "player_id": 6745,
+   "team_id": 216,
+   "xg_30": 1.7915
+  },
+  {
+   "player_id": 6396,
+   "team_id": 215,
+   "xg_30": 1.5109
+  },
+  {
+   "player_id": 6775,
+   "team_id": 322,
+   "xg_30": 1.8408
+  },
+  {
+   "player_id": 22819,
+   "team_id": 222,
+   "xg_30": 1.3487
+  },
+  {
+   "player_id": 7154,
+   "team_id": 213,
+   "xg_30": 1.9588
+  },
+  {
+   "player_id": 19668,
+   "team_id": 209,
+   "xg_30": 0.9702
+  },
+  {
+   "player_id": 6733,
+   "team_id": 219,
+   "xg_30": 1.5838
+  },
+  {
+   "player_id": 26607,
+   "team_id": 360,
+   "xg_30": 1.1501
+  },
+  {
+   "player_id": 6659,
+   "team_id": 221,
+   "xg_30": 1.8089
+  },
+  {
+   "player_id": 6801,
+   "team_id": 209,
+   "xg_30": 1.7244
+  },
+  {
+   "player_id": 18925,
+   "team_id": 1041,
+   "xg_30": 1.293
+  },
+  {
+   "player_id": 6712,
+   "team_id": 322,
+   "xg_30": 1.4088
+  },
+  {
+   "player_id": 25881,
+   "team_id": 216,
+   "xg_30": 1.4154
+  },
+  {
+   "player_id": 6929,
+   "team_id": 208,
+   "xg_30": 0.8702
+  },
+  {
+   "player_id": 3637,
+   "team_id": 213,
+   "xg_30": 1.4187
+  },
+  {
+   "player_id": 6758,
+   "team_id": 214,
+   "xg_30": 1.6713
+  },
+  {
+   "player_id": 5539,
+   "team_id": 220,
+   "xg_30": 1.8877
+  },
+  {
+   "player_id": 5470,
+   "team_id": 217,
+   "xg_30": 2.3516
+  },
+  {
+   "player_id": 13107,
+   "team_id": 1041,
+   "xg_30": 1.5872
+  }
+ ]
+}

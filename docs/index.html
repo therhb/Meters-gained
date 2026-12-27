@@ -16,6 +16,11 @@
   a { color: var(--blue); }
   .kicker { color: var(--muted); font-size: 14px; }
   .answer { font-size: 18px; }
+  .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+  .figure { border-top: 3px solid var(--blue); padding-top: 6px; }
+  .figure b { display: block; font-size: 30px; line-height: 1.1; white-space: nowrap; }
+  .figure p { font-size: 13px; line-height: 1.3; color: var(--muted); margin: 2px 0 0; }
+  .figure b small { font-size: 15px; font-weight: 400; color: var(--muted); }
   .download { font-size: 14px; text-align: right; margin: 0; }
   th.group { color: var(--ink); font-size: 13px; padding-top: 10px; }
   figure { margin: 8px 0 12px; font-size: 13px; line-height: 1.25; }
@@ -53,13 +58,21 @@
            vertical-align: top; }
   th { color: var(--muted); font-size: 12px; font-weight: 600; vertical-align: bottom; }
   td small { display: block; color: var(--muted); font-size: 12px; }
-  .bar { display: block; height: 4px; margin-top: 4px; background: var(--line); }
-  .bar i { display: block; height: 100%; background: var(--blue); }
+  td + td, th + th { text-align: right; font-variant-numeric: tabular-nums; }
+  th.group { text-align: left; }
+  .scroll { overflow-x: auto; margin-bottom: 8px; }
+  .scroll table { min-width: 620px; }
+  tr.average td { background: #eef5fd; font-weight: 600; }
+  .chart rect.short { fill: var(--tint); }
+  .chart rect.long { fill: var(--blue); }
+  .chart svg text { font-size: 12px; }
+  .note { font-size: 13px; color: var(--muted); }
   .credit { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 12px;
             font-size: 14px; }
   .credit img { display: block; width: 180px; height: auto; margin-bottom: 8px; }
   @media (min-width: 700px) {
     .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+    .figures { grid-template-columns: repeat(4, 1fr); }
   }
   @media print {
     @page { size: A4; margin: 11mm 14mm; }
@@ -68,9 +81,16 @@
     h1 { font-size: 21px; margin-bottom: 8px; }
     h2 { font-size: 15px; margin: 13px 0 5px; }
     .answer { font-size: 14px; }
-    svg { max-width: 300px; }
+    svg { max-width: 290px; }
+    .chart svg { max-width: 360px; }
+    .figures { grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
+    .figure b { font-size: 23px; }
+    .figure p, .note { font-size: 11px; }
+    .scroll { overflow: visible; }
+    .scroll table { min-width: 0; font-size: 11.5px; }
+    td small { display: inline; margin-left: 5px; font-size: 10.5px; }
+    th, td { padding: 2.5px 3px; }
     .download { display: none; }
-    th, td { padding: 3px; }
     th.group { padding-top: 6px; }
     figure { margin: 4px 0 8px; font-size: 11.5px; }
     .row { padding: 1.5px 0; }
@@ -92,8 +112,19 @@
 <header>
   <p class="download"><a href="key-findings.pdf">Download PDF</a></p>
   <p class="kicker">Key findings: La Liga 2015/16</p>
-  <h1>How much ground does a midfielder gain, and does speed matter?</h1>
-  <p class="answer"><b>Yes: the team got less far after quick passes.</b> Players repeat their own metres across the season.</p>
+  <h1>How many metres does a midfielder gain each time he gets the ball?</h1>
+  <div class="figures">
+    <div class="figure"><b>4.0 m</b>
+      <p>own metres per reception (league average)</p></div>
+    <div class="figure"><b>10.5 m</b>
+      <p>added by teammates within 15 s</p></div>
+    <div class="figure"><b>14.5 m</b>
+      <p>total</p></div>
+    <div class="figure"><b>3.2 <small>vs.</small> 1.2</b>
+      <p>xG, the chance that a shot becomes a goal, within 30 s per 100 kept balls: after gains of over 20 m vs. no forward
+        gain</p></div>
+  </div>
+  <p class="answer">Players repeat it: their own metres hold from one half of the season to the other. Playing faster matters: the team got less far after quick passes.</p>
 </header>
 
 <section>
@@ -134,15 +165,83 @@
 </section>
 
 <section>
+  <h2>Do metres bring chances?</h2>
+  <p><b>Yes, clearly:</b> moving the ball forward, above all over 20 metres, was followed by more xG.</p>
+  <figure class="chart">
+    <div class="legend">
+      <span><i class="key indirect"></i>Within 15 s</span>
+      <span><i class="key direct"></i>Within 30 s</span>
+      <span>xG per 100 kept balls</span>
+    </div>
+    <svg viewBox="0 0 340 184" role="img" aria-label="xG per 100 kept balls by metres gained, after 15 and after 30 seconds. 0 or back: 0.3 and 1.2. 0-5 m: 0.5 and 1.5. 5-10 m: 0.7 and 1.8. 10-20 m: 1.0 and 2.0. over 20 m: 1.9 and 3.2.">
+      <rect class="short" x="6" y="136.1" width="26"
+        height="11.9"/>
+      <text x="19" y="132.1" text-anchor="middle"
+        fill="#1f1f1e">0.3</text>
+      <rect class="long" x="34" y="97.4" width="26"
+        height="50.6"/>
+      <text x="47" y="93.4" text-anchor="middle"
+        fill="#1f1f1e">1.2</text>
+      <text x="33" y="163" text-anchor="middle"
+        fill="#5f5e58">0 or back</text>
+      <rect class="short" x="74" y="128.1" width="26"
+        height="19.9"/>
+      <text x="87" y="124.1" text-anchor="middle"
+        fill="#1f1f1e">0.5</text>
+      <rect class="long" x="102" y="89.1" width="26"
+        height="58.9"/>
+      <text x="115" y="85.1" text-anchor="middle"
+        fill="#1f1f1e">1.5</text>
+      <text x="101" y="163" text-anchor="middle"
+        fill="#5f5e58">0-5 m</text>
+      <rect class="short" x="142" y="120.9" width="26"
+        height="27.1"/>
+      <text x="155" y="116.9" text-anchor="middle"
+        fill="#1f1f1e">0.7</text>
+      <rect class="long" x="170" y="76.2" width="26"
+        height="71.8"/>
+      <text x="183" y="72.2" text-anchor="middle"
+        fill="#1f1f1e">1.8</text>
+      <text x="169" y="163" text-anchor="middle"
+        fill="#5f5e58">5-10 m</text>
+      <rect class="short" x="210" y="109.0" width="26"
+        height="39.0"/>
+      <text x="223" y="105.0" text-anchor="middle"
+        fill="#1f1f1e">1.0</text>
+      <rect class="long" x="238" y="65.1" width="26"
+        height="82.9"/>
+      <text x="251" y="61.1" text-anchor="middle"
+        fill="#1f1f1e">2.0</text>
+      <text x="237" y="163" text-anchor="middle"
+        fill="#5f5e58">10-20 m</text>
+      <rect class="short" x="278" y="69.2" width="26"
+        height="78.8"/>
+      <text x="291" y="65.2" text-anchor="middle"
+        fill="#1f1f1e">1.9</text>
+      <rect class="long" x="306" y="20.0" width="26"
+        height="128.0"/>
+      <text x="319" y="16.0" text-anchor="middle"
+        fill="#1f1f1e">3.2</text>
+      <text x="305" y="163" text-anchor="middle"
+        fill="#5f5e58">over 20 m</text>
+      <line x1="0" x2="340" y1="148" y2="148" stroke="#b9b8b1"/>
+      <text x="170" y="181" text-anchor="middle" fill="#5f5e58">metres gained by own action</text>
+    </svg>
+  </figure>
+  <p>Within 30 seconds the ball was lost in 35 of 100 cases after gains over 20
+    metres, against 45 with no forward gain.</p>
+</section>
+
+<section>
   <h2>Does it matter how fast they play?</h2>
   <p>From similar places, balls released within 1 second were <b>clearly</b> followed by fewer metres than balls held over 2.</p>
-  <p>We found no detectable difference in chances (xG, the chance that a shot becomes a goal).</p>
+  <p>We found no detectable difference in chances (xG).</p>
   <p>Players with more space can wait longer.</p>
-  <figure class="release" role="img" aria-label="Metres gained by release time. up to 0.5 s: total 119, lost 14 in 100. 0.5-1 s: total 144, lost 7 in 100. 1-2 s: total 162, lost 10 in 100. 2-3 s: total 165, lost 11 in 100. 3-5 s: total 189, lost 10 in 100. over 5 s: total 211, lost 12 in 100.">
+  <figure class="release" role="img" aria-label="Metres gained by release time. up to 0.5 s: total 11.9, lost 14 in 100. 0.5-1 s: total 14.4, lost 7 in 100. 1-2 s: total 16.2, lost 10 in 100. 2-3 s: total 16.5, lost 11 in 100. 3-5 s: total 18.9, lost 10 in 100. over 5 s: total 21.1, lost 12 in 100.">
     <div class="legend">
       <span><i class="key direct"></i>Direct metres</span>
       <span><i class="key indirect"></i>Indirect metres</span>
-      <span>per 10 receptions with a pass, after 15 s</span>
+      <span>metres per reception with a pass, after 15 s</span>
     </div>
     <div class="row head">
       <span>Release time</span><span></span><span class="num">Total</span>
@@ -153,7 +252,7 @@
       <span class="track"><span class="direct"
         style="left:0.00%;width:0.17%"></span><span class="indirect"
         style="left:0.17%;width:56.56%"></span></span>
-      <span class="num"><b>119</b></span>
+      <span class="num"><b>11.9</b></span>
       <span class="num">14</span>
     </div>
     <div class="row">
@@ -161,7 +260,7 @@
       <span class="track"><span class="direct"
         style="left:0.17%;width:10.70%"></span><span class="indirect"
         style="left:10.87%;width:57.44%"></span></span>
-      <span class="num"><b>144</b></span>
+      <span class="num"><b>14.4</b></span>
       <span class="num">7</span>
     </div>
     <div class="row">
@@ -169,7 +268,7 @@
       <span class="track"><span class="direct"
         style="left:0.17%;width:24.27%"></span><span class="indirect"
         style="left:24.44%;width:52.49%"></span></span>
-      <span class="num"><b>162</b></span>
+      <span class="num"><b>16.2</b></span>
       <span class="num">10</span>
     </div>
     <div class="row">
@@ -177,7 +276,7 @@
       <span class="track"><span class="direct"
         style="left:0.17%;width:34.43%"></span><span class="indirect"
         style="left:34.60%;width:43.81%"></span></span>
-      <span class="num"><b>165</b></span>
+      <span class="num"><b>16.5</b></span>
       <span class="num">11</span>
     </div>
     <div class="row">
@@ -185,7 +284,7 @@
       <span class="track"><span class="direct"
         style="left:0.17%;width:50.64%"></span><span class="indirect"
         style="left:50.81%;width:38.77%"></span></span>
-      <span class="num"><b>189</b></span>
+      <span class="num"><b>18.9</b></span>
       <span class="num">10</span>
     </div>
     <div class="row">
@@ -193,26 +292,26 @@
       <span class="track"><span class="direct"
         style="left:0.17%;width:77.34%"></span><span class="indirect"
         style="left:77.50%;width:22.50%"></span></span>
-      <span class="num"><b>211</b></span>
+      <span class="num"><b>21.1</b></span>
       <span class="num">12</span>
     </div>
   </figure>
 </section>
 
-<section>
+<section class="new-page">
   <h2>Do players repeat it?</h2>
   <p>Chosen on the first half; the second checks them. Adjusted for position and team
     style.</p>
-  <figure class="halves" role="img" aria-label="Direct metres per 10 receptions, first and second half of the season. Dani Parejo: 68 then 67. Gabi: 67 then 56. Andrés Iniesta: 59 then 53. Asier Illarramendi: 55 then 49. Alfred N&#39;Diaye: 55 then 33. Pedro Mosquera: 27 then 30. Omar Mascarell: 26 then 23. Grzegorz Krychowiak: 25 then 30. Vicente Gómez: 23 then 21. Sergio Álvarez: 13 then 28.">
+  <figure class="halves" role="img" aria-label="Own metres per reception, first and second half of the season. Dani Parejo: 6.8 then 6.7. Gabi: 6.7 then 5.6. Andrés Iniesta: 5.9 then 5.3. Asier Illarramendi: 5.5 then 4.9. Alfred N&#39;Diaye: 5.5 then 3.3. Pedro Mosquera: 2.7 then 3.0. Omar Mascarell: 2.6 then 2.3. Grzegorz Krychowiak: 2.5 then 3.0. Vicente Gómez: 2.3 then 2.1. Sergio Álvarez: 1.3 then 2.8.">
     <div class="legend">
       <span><i class="key ring"></i>First half of the season</span>
       <span><i class="key dot"></i>Second half</span>
-      <span>Direct metres per 10 receptions</span>
+      <span>Own metres per reception</span>
     </div>
     <div class="row head">
       <span></span>
       <span style="display:flex;justify-content:space-between;margin:0 8px">
-        <span>0</span><span>68</span></span>
+        <span>0.0</span><span>6.8</span></span>
       <span class="num">1st</span><span class="num">2nd</span>
     </div>
     <div class="group">Highest in the first half</div>
@@ -224,8 +323,8 @@
         <span class="ring" style="left:100.00%"></span>
         <span class="dot" style="left:99.56%"></span>
       </span>
-      <span class="num">68</span>
-      <span class="num">67</span>
+      <span class="num">6.8</span>
+      <span class="num">6.7</span>
     </div>
     <div class="row">
       <span>Gabi</span>
@@ -235,8 +334,8 @@
         <span class="ring" style="left:98.78%"></span>
         <span class="dot" style="left:82.71%"></span>
       </span>
-      <span class="num">67</span>
-      <span class="num">56</span>
+      <span class="num">6.7</span>
+      <span class="num">5.6</span>
     </div>
     <div class="row">
       <span>Andrés Iniesta</span>
@@ -246,8 +345,8 @@
         <span class="ring" style="left:87.72%"></span>
         <span class="dot" style="left:78.88%"></span>
       </span>
-      <span class="num">59</span>
-      <span class="num">53</span>
+      <span class="num">5.9</span>
+      <span class="num">5.3</span>
     </div>
     <div class="row">
       <span>Asier Illarramendi</span>
@@ -257,8 +356,8 @@
         <span class="ring" style="left:81.95%"></span>
         <span class="dot" style="left:72.03%"></span>
       </span>
-      <span class="num">55</span>
-      <span class="num">49</span>
+      <span class="num">5.5</span>
+      <span class="num">4.9</span>
     </div>
     <div class="row">
       <span>Alfred N&#39;Diaye</span>
@@ -268,8 +367,8 @@
         <span class="ring" style="left:81.54%"></span>
         <span class="dot" style="left:48.04%"></span>
       </span>
-      <span class="num">55</span>
-      <span class="num">33</span>
+      <span class="num">5.5</span>
+      <span class="num">3.3</span>
     </div>
     <div class="group">Lowest in the first half</div>
     <div class="row">
@@ -280,8 +379,8 @@
         <span class="ring" style="left:39.47%"></span>
         <span class="dot" style="left:44.91%"></span>
       </span>
-      <span class="num">27</span>
-      <span class="num">30</span>
+      <span class="num">2.7</span>
+      <span class="num">3.0</span>
     </div>
     <div class="row">
       <span>Omar Mascarell</span>
@@ -291,8 +390,8 @@
         <span class="ring" style="left:37.66%"></span>
         <span class="dot" style="left:33.62%"></span>
       </span>
-      <span class="num">26</span>
-      <span class="num">23</span>
+      <span class="num">2.6</span>
+      <span class="num">2.3</span>
     </div>
     <div class="row">
       <span>Grzegorz Krychowiak</span>
@@ -302,8 +401,8 @@
         <span class="ring" style="left:37.39%"></span>
         <span class="dot" style="left:44.54%"></span>
       </span>
-      <span class="num">25</span>
-      <span class="num">30</span>
+      <span class="num">2.5</span>
+      <span class="num">3.0</span>
     </div>
     <div class="row">
       <span>Vicente Gómez</span>
@@ -313,8 +412,8 @@
         <span class="ring" style="left:34.47%"></span>
         <span class="dot" style="left:31.28%"></span>
       </span>
-      <span class="num">23</span>
-      <span class="num">21</span>
+      <span class="num">2.3</span>
+      <span class="num">2.1</span>
     </div>
     <div class="row">
       <span>Sergio Álvarez</span>
@@ -324,8 +423,8 @@
         <span class="ring" style="left:18.91%"></span>
         <span class="dot" style="left:40.80%"></span>
       </span>
-      <span class="num">13</span>
-      <span class="num">28</span>
+      <span class="num">1.3</span>
+      <span class="num">2.8</span>
     </div>
   </figure>
   <div class="box">
@@ -334,97 +433,131 @@
   </div>
 </section>
 
-<section class="new-page">
+<section>
   <h2>Who stands out</h2>
-  <p>Percentile 90 means higher than 90 out of 100 midfielders compared. Fewer
-    losses rank higher. The lower group skips top-five clubs.</p>
+  <p>The small grey number is a percentile: 90 means higher than 90 out of 100 midfielders
+    compared. The lower group skips top-five clubs.</p>
+  <div class="scroll">
   <table>
-    <tr><th>Player</th><th>By pass</th><th>By carry</th><th>Keeps the ball</th>
-      <th>Release time, s</th></tr>
-    <tr><th class="group" colspan="5">Highest in the league</th></tr>
+    <tr><th>Player</th><th>Own m per reception</th><th>By pass, m</th><th>By carry, m</th>
+      <th>Team&shy;mates, m</th><th>xG, 30 s, per 100 kept</th><th>Losses per 100</th>
+      <th>Release, s</th></tr>
+    <tr class="average"><td>League average</td>
+      <td>4.0</td>
+      <td>2.3</td>
+      <td>1.7</td>
+      <td>10.5</td>
+      <td>1.7</td>
+      <td>12.7</td>
+      <td>1.4</td>
+    </tr>
+    <tr><th class="group" colspan="8">Highest in the league</th></tr>
     <tr>
       <td>Dani Parejo<small>Valencia</small></td>
-      <td>98<span class="bar"><i style="width:98%"></i></span></td>
-      <td>87<span class="bar"><i style="width:87%"></i></span></td>
-      <td>71<span class="bar"><i style="width:71%"></i></span></td>
+      <td>6.9<small>98</small></td>
+      <td>4.4</td>
+      <td>2.2</td>
+      <td>10.0</td>
+      <td>1.8</td>
+      <td>11.7</td>
       <td>1.6</td>
     </tr>
     <tr>
       <td>Gabi<small>Atlético Madrid</small></td>
-      <td>96<span class="bar"><i style="width:96%"></i></span></td>
-      <td>76<span class="bar"><i style="width:76%"></i></span></td>
-      <td>36<span class="bar"><i style="width:36%"></i></span></td>
+      <td>6.1<small>96</small></td>
+      <td>3.9</td>
+      <td>2.0</td>
+      <td>9.5</td>
+      <td>1.5</td>
+      <td>13.5</td>
       <td>1.4</td>
     </tr>
     <tr>
       <td>Andrés Iniesta<small>Barcelona</small></td>
-      <td>82<span class="bar"><i style="width:82%"></i></span></td>
-      <td>96<span class="bar"><i style="width:96%"></i></span></td>
-      <td>49<span class="bar"><i style="width:49%"></i></span></td>
+      <td>5.6<small>93</small></td>
+      <td>3.1</td>
+      <td>2.7</td>
+      <td>9.9</td>
+      <td>2.3</td>
+      <td>12.5</td>
       <td>1.6</td>
     </tr>
     <tr>
       <td>Luka Modrić<small>Real Madrid</small></td>
-      <td>87<span class="bar"><i style="width:87%"></i></span></td>
-      <td>73<span class="bar"><i style="width:73%"></i></span></td>
-      <td>31<span class="bar"><i style="width:31%"></i></span></td>
+      <td>5.4<small>91</small></td>
+      <td>3.2</td>
+      <td>2.0</td>
+      <td>10.0</td>
+      <td>3.0</td>
+      <td>13.7</td>
       <td>1.6</td>
     </tr>
     <tr>
       <td>Toni Kroos<small>Real Madrid</small></td>
-      <td>93<span class="bar"><i style="width:93%"></i></span></td>
-      <td>9<span class="bar"><i style="width:9%"></i></span></td>
-      <td>84<span class="bar"><i style="width:84%"></i></span></td>
+      <td>5.3<small>89</small></td>
+      <td>3.8</td>
+      <td>1.2</td>
+      <td>10.6</td>
+      <td>2.7</td>
+      <td>10.2</td>
       <td>1.2</td>
     </tr>
-    <tr><th class="group" colspan="5">Highest outside the top five clubs</th></tr>
+    <tr><th class="group" colspan="8">Highest outside the top five clubs</th></tr>
     <tr>
       <td>Asier Illarramendi<small>Real Sociedad</small></td>
-      <td>89<span class="bar"><i style="width:89%"></i></span></td>
-      <td>82<span class="bar"><i style="width:82%"></i></span></td>
-      <td>22<span class="bar"><i style="width:22%"></i></span></td>
+      <td>5.2<small>87</small></td>
+      <td>3.5</td>
+      <td>2.2</td>
+      <td>10.2</td>
+      <td>1.2</td>
+      <td>14.7</td>
       <td>1.7</td>
     </tr>
     <tr>
       <td>Rubén Pardo<small>Real Sociedad</small></td>
-      <td>91<span class="bar"><i style="width:91%"></i></span></td>
-      <td>71<span class="bar"><i style="width:71%"></i></span></td>
-      <td>38<span class="bar"><i style="width:38%"></i></span></td>
+      <td>5.0<small>84</small></td>
+      <td>3.7</td>
+      <td>1.7</td>
+      <td>12.3</td>
+      <td>1.7</td>
+      <td>13.2</td>
       <td>1.6</td>
     </tr>
     <tr>
       <td>André Gomes<small>Valencia</small></td>
-      <td>36<span class="bar"><i style="width:36%"></i></span></td>
-      <td>98<span class="bar"><i style="width:98%"></i></span></td>
-      <td>0<span class="bar"><i style="width:0%"></i></span></td>
+      <td>4.9<small>82</small></td>
+      <td>1.8</td>
+      <td>2.9</td>
+      <td>9.1</td>
+      <td>1.9</td>
+      <td>22.4</td>
       <td>1.4</td>
     </tr>
     <tr>
       <td>Roberto Trashorras<small>Rayo Vallecano</small></td>
-      <td>69<span class="bar"><i style="width:69%"></i></span></td>
-      <td>80<span class="bar"><i style="width:80%"></i></span></td>
-      <td>93<span class="bar"><i style="width:93%"></i></span></td>
+      <td>4.8<small>80</small></td>
+      <td>2.6</td>
+      <td>2.0</td>
+      <td>9.0</td>
+      <td>1.3</td>
+      <td>9.4</td>
       <td>1.6</td>
     </tr>
     <tr>
       <td>Javi Fuego<small>Valencia</small></td>
-      <td>80<span class="bar"><i style="width:80%"></i></span></td>
-      <td>20<span class="bar"><i style="width:20%"></i></span></td>
-      <td>51<span class="bar"><i style="width:51%"></i></span></td>
+      <td>4.5<small>78</small></td>
+      <td>3.1</td>
+      <td>1.3</td>
+      <td>10.3</td>
+      <td>1.2</td>
+      <td>12.1</td>
       <td>1.3</td>
     </tr>
   </table>
-  <p><a href="https://github.com/therhb/Meters-gained/blob/main/results/la-liga_players.csv">All midfielders (CSV)</a></p>
-</section>
-
-<section>
-  <h2>Do metres bring chances?</h2>
-  <p><b>Yes, clearly:</b> moving the ball forward, above all over 20 metres, was followed by more xG.</p>
-  <p>xG per hundred kept balls within 15 seconds: 1.9 after long gains,
-    0.3 after square or back.</p>
-  <p>Within 30 seconds: 3.2 and 1.2.</p>
-  <p>By then, long gains lost the ball in 22 and 35 per
-    hundred.</p>
+  </div>
+  <p class="note">All columns except xG are adjusted for position and team style.
+xG here is a record of one season, not a repeatable skill.</p>
+  <p class="note"><a href="https://github.com/therhb/Meters-gained/blob/main/results/la-liga_players.csv">All midfielders (CSV, per 10 receptions)</a></p>
 </section>
 
 <div class="pair">

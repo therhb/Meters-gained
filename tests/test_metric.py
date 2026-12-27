@@ -190,6 +190,15 @@ def test_holdout_waits_for_the_tag(monkeypatch, tmp_path):
         metric.run("la-liga")
 
 
+def test_display_numbers_are_plain_league_averages(noise):
+    players, _ = metric.question_1(noise, names(noise))
+    shown = metric.display(noise, players)
+    cm = noise[noise["group"] == "CM"]
+    assert shown["league_average"]["direct_m"] == pytest.approx(cm["direct_m"].mean())
+    assert shown["league_average"]["xg_30"] == pytest.approx(100 * cm["xg_30_kept"].mean())
+    assert len(shown["players"]) == len(players)
+
+
 def test_holdout_run_writes_every_file(monkeypatch, tmp_path):
     raw = league()
     shots = pd.DataFrame({"match_id": raw["match_id"], "idx": raw["idx"], "shot_after": np.nan})
@@ -200,6 +209,7 @@ def test_holdout_run_writes_every_file(monkeypatch, tmp_path):
     metric.run("la-liga", engine=object())
     assert sorted(p.name for p in tmp_path.iterdir()) == [
         "facts.json",
+        "la-liga_display.json",
         "la-liga_players.csv",
         "la-liga_summary.json",
         "players.png",

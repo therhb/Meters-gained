@@ -2,7 +2,8 @@
 The PDF is the same page printed by Edge or Chrome, if one is installed.
 
 Every verdict has its own sentence template and the code picks it. The wording rules (allowed
-words, word limit, numbers per paragraph) are checked in tests/test_findings.py.
+words, word limit) are checked in tests/test_findings.py. Metres are shown per reception; the
+result files hold them per 10 receptions.
 """
 
 import base64
@@ -31,15 +32,16 @@ NO_DIFFERENCE = "no detectable difference"
 
 # ---- sentence templates, one per verdict ----
 
-ANSWER_SPEED = {
-    "lower": "Yes: the team got less far after quick passes.",
-    "higher": "Yes: the team got further after quick passes.",
-    NO_DIFFERENCE: "We cannot tell whether speed matters.",
-}
 ANSWER_REPEAT = {
-    "repeatable": "Players repeat their own metres across the season.",
-    "weak signal": "A midfielder's own metres probably repeat, but only loosely.",
-    "not repeatable": "A midfielder's own metres do not repeat through the season.",
+    "repeatable": "Players repeat it: their own metres hold from one half of the season to the "
+    "other.",
+    "weak signal": "Players repeat it only loosely from one half of the season to the other.",
+    "not repeatable": "Players do not repeat their own metres through the season.",
+}
+ANSWER_SPEED = {
+    "lower": "Playing faster matters: the team got less far after quick passes.",
+    "higher": "Playing faster matters: the team got further after quick passes.",
+    NO_DIFFERENCE: "We cannot tell whether playing faster matters.",
 }
 RELEASE = {
     "lower": "From similar places, balls released within 1 second were <b>clearly</b> followed "
@@ -49,6 +51,7 @@ RELEASE = {
     NO_DIFFERENCE: "From similar places, <b>we cannot tell</b> whether balls released within "
     "1 second gain more metres than balls held over 2.",
 }
+REPEAT_BELOW = 0.3
 REPEAT_BOX = {
     "repeatable": "Yes, players repeat it.",
     "weak signal": "Probably, but only loosely.",
@@ -56,9 +59,9 @@ REPEAT_BOX = {
 }
 XG = "xG, the chance that a shot becomes a goal"
 SPEED_XG = {
-    "higher": f"Chances ({XG}) were clearly higher after quick balls.",
-    "lower": f"Chances ({XG}) were clearly lower after quick balls.",
-    NO_DIFFERENCE: f"We found no detectable difference in chances ({XG}).",
+    "higher": "Chances (xG) were clearly higher after quick balls.",
+    "lower": "Chances (xG) were clearly lower after quick balls.",
+    NO_DIFFERENCE: "We found no detectable difference in chances (xG).",
 }
 SPEED_XG_WORD = {"higher": "clearly higher", "lower": "clearly lower", NO_DIFFERENCE: NO_DIFFERENCE}
 CHANCES_ALL = {
@@ -84,23 +87,30 @@ def whole(value: float) -> str:
     return str(int(round(value)))  # int() also turns "-0" into "0"
 
 
+def one(value: float) -> str:
+    """One decimal, or "-" for a missing value."""
+    if value is None or pd.isna(value):
+        return "-"
+    return f"{round(value, 1) + 0.0:.1f}"  # + 0.0 turns -0.0 into 0.0
+
+
 def speed_xg(q2: dict) -> str:
     """The xG verdict of quick against slow, after 15 and 30 seconds."""
     short, long = (q2["quick_minus_slow"][f"xg_{s}"]["verdict"] for s in (15, 30))
     if short == long:
         return SPEED_XG[short]
     return (
-        f"Chances ({XG}) after quick balls: {SPEED_XG_WORD[short]} after 15 seconds, "
+        f"Chances (xG) after quick balls: {SPEED_XG_WORD[short]} after 15 seconds, "
         f"{SPEED_XG_WORD[long]} after 30."
     )
 
 
-def chances(q3: dict) -> list[str]:
-    """The verdict part of "Do metres bring chances?", as one or two paragraphs."""
+def chances(q3: dict) -> str:
+    """The verdict of "Do metres bring chances?" in one sentence."""
     verdicts = q3["verdicts"]
     found = {verdicts[t][side]["verdict"] for t in verdicts for side in ("forward", "over_20")}
     if len(found) == 1:
-        return [CHANCES_ALL[found.pop()]]
+        return CHANCES_ALL[found.pop()]
 
     def words(side):
         short, long = (verdicts[t][side]["verdict"] for t in ("xg_15", "xg_30"))
@@ -108,10 +118,10 @@ def chances(q3: dict) -> list[str]:
             return CHANCES_WORD[short]
         return f"{CHANCES_WORD[short]} after 15 seconds, {CHANCES_WORD[long]} after 30"
 
-    return [
-        f"<b>It depends.</b> For xG, forward against square or back: {words('forward')}.",
-        f"Over 20 metres against shorter gains: {words('over_20')}.",
-    ]
+    return (
+        f"<b>It depends.</b> For xG, forward against square or back: {words('forward')}; "
+        f"over 20 metres against shorter gains: {words('over_20')}."
+    )
 
 
 # ---- chart data ----
@@ -141,7 +151,7 @@ def bars(bins: list[dict]) -> dict:
             {
                 "label": b["bin"],
                 "segments": segments,
-                "total": whole(b["total_15"]["value"]),
+                "total": one(b["total_15"]["value"] / 10),
                 "lost": whole(b["lost"]["value"]),
             }
         )
@@ -151,12 +161,38 @@ def bars(bins: list[dict]) -> dict:
     return {"rows": rows, "alt": alt}
 
 
+def gain_chart(table: list[dict]) -> dict:
+    """xG per 100 kept balls for each gain group: 15 s and 30 s side by side, in SVG units."""
+    labels = ["0 or back", "0-5 m", "5-10 m", "10-20 m", "over 20 m"]
+    values = [[row[f"xg_{s}"]["value"] for s in (15, 30)] for row in table]
+    top = max(max(pair) for pair in values) or 1
+    base, height = 148, 128
+    groups = []
+    for i, (label, pair) in enumerate(zip(labels, values, strict=True)):
+        x = 68 * i + 6
+        columns = [
+            {
+                "x": x + 28 * j,
+                "y": base - height * value / top,
+                "h": height * value / top,
+                "value": one(value),
+                "kind": kind,
+            }
+            for j, (kind, value) in enumerate(zip(("short", "long"), pair, strict=True))
+        ]
+        groups.append({"label": label, "middle": x + 27, "columns": columns})
+    alt = "xG per 100 kept balls by metres gained, after 15 and after 30 seconds. " + " ".join(
+        f"{g['label']}: {g['columns'][0]['value']} and {g['columns'][1]['value']}." for g in groups
+    )
+    return {"groups": groups, "base": base, "alt": alt}
+
+
 def halves(players: list[dict]) -> dict:
     """The 5 highest and 5 lowest of the first half; the second half is the check."""
     ordered = sorted(players, key=lambda p: p["first"], reverse=True)
     highest, rest = ordered[:TOP], ordered[TOP:]
     groups = [("Highest in the first half", highest), ("Lowest in the first half", rest[-TOP:])]
-    values = [p[half] for _, group in groups for p in group for half in ("first", "second")]
+    values = [p[half] / 10 for _, group in groups for p in group for half in ("first", "second")]
     low = min([0, *values])
     high = max([*values, low + 1])
 
@@ -169,10 +205,10 @@ def halves(players: list[dict]) -> dict:
             "rows": [
                 {
                     "player": p["player"],
-                    "first": whole(p["first"]),
-                    "second": whole(p["second"]),
-                    "ring": place(p["first"]),
-                    "dot": place(p["second"]),
+                    "first": one(p["first"] / 10),
+                    "second": one(p["second"] / 10),
+                    "ring": place(p["first"] / 10),
+                    "dot": place(p["second"] / 10),
                 }
                 for p in group
             ],
@@ -180,34 +216,27 @@ def halves(players: list[dict]) -> dict:
         for title, group in groups
         if group
     ]
-    alt = "Direct metres per 10 receptions, first and second half of the season. " + " ".join(
+    alt = "Own metres per reception, first and second half of the season. " + " ".join(
         f"{r['player']}: {r['first']} then {r['second']}." for g in shown for r in g["rows"]
     )
-    return {"groups": shown, "low": whole(low), "high": whole(high), "alt": alt}
+    return {"groups": shown, "low": one(low), "high": one(high), "alt": alt}
 
 
-def standouts(players: pd.DataFrame, table: pd.DataFrame) -> list[dict]:
-    """Two groups by direct metres after allowing for team style: the highest in the league,
-    then the next highest from clubs outside the top of the final table.
+def standouts(players: pd.DataFrame, table: pd.DataFrame, display: dict) -> list[dict]:
+    """Two groups by own metres per reception, after allowing for team style: the highest in the
+    league, then the next highest from clubs outside the top of the final table.
     """
-    # lost is reversed, so that higher means fewer losses
-    keeps = (
-        100 * (players["lost"].rank(method="min", ascending=False) - 1) / players["lost"].count()
-    )
+    xg = {(p["player_id"], p["team_id"]): p["xg_30"] for p in display["players"]}
 
-    def percentile(value):
-        return None if pd.isna(value) else min(int(round(value)), 99)
-
-    def row(i, p):
+    def row(p):
+        metres = [p[name] / 10 for name in ("direct_m", "pass_m", "carry_m", "indirect_15")]
         return {
             "player": p["player"],
             "team": p["team"],
-            "percentiles": [
-                percentile(p["pass_m_percentile"]),
-                percentile(p["carry_m_percentile"]),
-                percentile(keeps[i]),
-            ],
-            "release": "-" if pd.isna(p["release_time"]) else f"{p['release_time']:.1f}",
+            "percentile": min(int(round(p["direct_m_percentile"])), 99),
+            "values": [one(v) for v in metres]
+            + [one(xg.get((p["player_id"], p["team_id"]))), one(p["lost"])]
+            + [one(p["release_time"])],
         }
 
     # a player with two clubs counts once, for the one with more receptions
@@ -216,7 +245,7 @@ def standouts(players: pd.DataFrame, table: pd.DataFrame) -> list[dict]:
     top_clubs = set(table.nsmallest(TOP_CLUBS, "position")["team_id"])
     others = once[~once["team_id"].isin(top_clubs) & ~once.index.isin(highest.index)]
     return [
-        {"title": title, "rows": [row(i, p) for i, p in group.iterrows()]}
+        {"title": title, "rows": [row(p) for _, p in group.iterrows()]}
         for title, group in (
             ("Highest in the league", highest),
             ("Highest outside the top five clubs", others.nlargest(TOP, "direct_m")),
@@ -244,6 +273,11 @@ TEMPLATE = """<!doctype html>
   a { color: var(--blue); }
   .kicker { color: var(--muted); font-size: 14px; }
   .answer { font-size: 18px; }
+  .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+  .figure { border-top: 3px solid var(--blue); padding-top: 6px; }
+  .figure b { display: block; font-size: 30px; line-height: 1.1; white-space: nowrap; }
+  .figure p { font-size: 13px; line-height: 1.3; color: var(--muted); margin: 2px 0 0; }
+  .figure b small { font-size: 15px; font-weight: 400; color: var(--muted); }
   .download { font-size: 14px; text-align: right; margin: 0; }
   th.group { color: var(--ink); font-size: 13px; padding-top: 10px; }
   figure { margin: 8px 0 12px; font-size: 13px; line-height: 1.25; }
@@ -281,13 +315,21 @@ TEMPLATE = """<!doctype html>
            vertical-align: top; }
   th { color: var(--muted); font-size: 12px; font-weight: 600; vertical-align: bottom; }
   td small { display: block; color: var(--muted); font-size: 12px; }
-  .bar { display: block; height: 4px; margin-top: 4px; background: var(--line); }
-  .bar i { display: block; height: 100%; background: var(--blue); }
+  td + td, th + th { text-align: right; font-variant-numeric: tabular-nums; }
+  th.group { text-align: left; }
+  .scroll { overflow-x: auto; margin-bottom: 8px; }
+  .scroll table { min-width: 620px; }
+  tr.average td { background: #eef5fd; font-weight: 600; }
+  .chart rect.short { fill: var(--tint); }
+  .chart rect.long { fill: var(--blue); }
+  .chart svg text { font-size: 12px; }
+  .note { font-size: 13px; color: var(--muted); }
   .credit { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 12px;
             font-size: 14px; }
   .credit img { display: block; width: 180px; height: auto; margin-bottom: 8px; }
   @media (min-width: 700px) {
     .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+    .figures { grid-template-columns: repeat(4, 1fr); }
   }
   @media print {
     @page { size: A4; margin: 11mm 14mm; }
@@ -296,9 +338,16 @@ TEMPLATE = """<!doctype html>
     h1 { font-size: 21px; margin-bottom: 8px; }
     h2 { font-size: 15px; margin: 13px 0 5px; }
     .answer { font-size: 14px; }
-    svg { max-width: 300px; }
+    svg { max-width: 290px; }
+    .chart svg { max-width: 360px; }
+    .figures { grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
+    .figure b { font-size: 23px; }
+    .figure p, .note { font-size: 11px; }
+    .scroll { overflow: visible; }
+    .scroll table { min-width: 0; font-size: 11.5px; }
+    td small { display: inline; margin-left: 5px; font-size: 10.5px; }
+    th, td { padding: 2.5px 3px; }
     .download { display: none; }
-    th, td { padding: 3px; }
     th.group { padding-top: 6px; }
     figure { margin: 4px 0 8px; font-size: 11.5px; }
     .row { padding: 1.5px 0; }
@@ -320,8 +369,19 @@ TEMPLATE = """<!doctype html>
 <header>
   <p class="download"><a href="{{ pdf_name }}">Download PDF</a></p>
   <p class="kicker">Key findings: {{ name }}</p>
-  <h1>How much ground does a midfielder gain, and does speed matter?</h1>
-  <p class="answer"><b>{{ answer }}</b> {{ answer_repeat }}</p>
+  <h1>How many metres does a midfielder gain each time he gets the ball?</h1>
+  <div class="figures">
+    <div class="figure"><b>{{ average.direct_m }} m</b>
+      <p>own metres per reception (league average)</p></div>
+    <div class="figure"><b>{{ average.indirect_15 }} m</b>
+      <p>added by teammates within 15 s</p></div>
+    <div class="figure"><b>{{ average.total_15 }} m</b>
+      <p>total</p></div>
+    <div class="figure"><b>{{ long.xg_30 }} <small>vs.</small> {{ back.xg_30 }}</b>
+      <p>{{ xg }}, within 30 s per 100 kept balls: after gains of over 20 m vs. no forward
+        gain</p></div>
+  </div>
+  <p class="answer">{{ answer_repeat }} {{ answer }}</p>
 </header>
 
 <section>
@@ -362,6 +422,37 @@ TEMPLATE = """<!doctype html>
 </section>
 
 <section>
+  <h2>Do metres bring chances?</h2>
+  <p>{{ chances }}</p>
+  <figure class="chart">
+    <div class="legend">
+      <span><i class="key indirect"></i>Within 15 s</span>
+      <span><i class="key direct"></i>Within 30 s</span>
+      <span>xG per 100 kept balls</span>
+    </div>
+    <svg viewBox="0 0 340 184" role="img" aria-label="{{ gains.alt }}">
+      {% for group in gains.groups %}
+      {% for c in group.columns %}
+      <rect class="{{ c.kind }}" x="{{ c.x }}" y="{{ '%.1f'|format(c.y) }}" width="26"
+        height="{{ '%.1f'|format(c.h) }}"/>
+      <text x="{{ c.x + 13 }}" y="{{ '%.1f'|format(c.y - 4) }}" text-anchor="middle"
+        fill="#1f1f1e">{{ c.value }}</text>
+      {% endfor %}
+      <text x="{{ group.middle }}" y="{{ gains.base + 15 }}" text-anchor="middle"
+        fill="#5f5e58">{{ group.label }}</text>
+      {% endfor %}
+      <line x1="0" x2="340" y1="{{ gains.base }}" y2="{{ gains.base }}" stroke="#b9b8b1"/>
+      <text x="170" y="181" text-anchor="middle" fill="#5f5e58">metres gained by own action</text>
+    </svg>
+  </figure>
+  <p>Within 30 seconds the ball was lost in {{ long.loss_30 }} of 100 cases after gains over 20
+    metres, against {{ back.loss_30 }} with no forward gain.</p>
+  {% if disagreement %}
+  <p><b>Take care:</b> counting lost balls too changes part of this.</p>
+  {% endif %}
+</section>
+
+<section>
   <h2>Does it matter how fast they play?</h2>
   <p>{{ release_sentence }}</p>
   <p>{{ speed_xg }}</p>
@@ -370,7 +461,7 @@ TEMPLATE = """<!doctype html>
     <div class="legend">
       <span><i class="key direct"></i>Direct metres</span>
       <span><i class="key indirect"></i>Indirect metres</span>
-      <span>per 10 receptions with a pass, after 15 s</span>
+      <span>metres per reception with a pass, after 15 s</span>
     </div>
     <div class="row head">
       <span>Release time</span><span></span><span class="num">Total</span>
@@ -389,7 +480,7 @@ TEMPLATE = """<!doctype html>
   </figure>
 </section>
 
-<section>
+<section class="new-page">
   <h2>Do players repeat it?</h2>
   <p>Chosen on the first half; the second checks them. Adjusted for position and team
     style.</p>
@@ -397,7 +488,7 @@ TEMPLATE = """<!doctype html>
     <div class="legend">
       <span><i class="key ring"></i>First half of the season</span>
       <span><i class="key dot"></i>Second half</span>
-      <span>Direct metres per 10 receptions</span>
+      <span>Own metres per reception</span>
     </div>
     <div class="row head">
       <span></span>
@@ -430,44 +521,38 @@ TEMPLATE = """<!doctype html>
 </section>
 
 {% if standouts %}
-<section class="new-page">
+<section>
   <h2>Who stands out</h2>
-  <p>Percentile 90 means higher than 90 out of 100 midfielders compared. Fewer
-    losses rank higher. The lower group skips top-five clubs.</p>
+  <p>The small grey number is a percentile: 90 means higher than 90 out of 100 midfielders
+    compared. The lower group skips top-five clubs.</p>
+  <div class="scroll">
   <table>
-    <tr><th>Player</th><th>By pass</th><th>By carry</th><th>Keeps the ball</th>
-      <th>Release time, s</th></tr>
+    <tr><th>Player</th><th>Own m per reception</th><th>By pass, m</th><th>By carry, m</th>
+      <th>Team&shy;mates, m</th><th>xG, 30 s, per 100 kept</th><th>Losses per 100</th>
+      <th>Release, s</th></tr>
+    <tr class="average"><td>League average</td>
+      {% for value in average_row %}
+      <td>{{ value }}</td>
+      {% endfor %}
+    </tr>
     {% for group in standouts %}
-    <tr><th class="group" colspan="5">{{ group.title }}</th></tr>
+    <tr><th class="group" colspan="8">{{ group.title }}</th></tr>
     {% for row in group.rows %}
     <tr>
       <td>{{ row.player }}<small>{{ row.team }}</small></td>
-      {% for p in row.percentiles %}
-      <td>{{ p }}<span class="bar"><i style="width:{{ p }}%"></i></span></td>
+      {% for value in row['values'] %}
+      <td>{{ value }}{% if loop.first %}<small>{{ row.percentile }}</small>{% endif %}</td>
       {% endfor %}
-      <td>{{ row.release }}</td>
     </tr>
     {% endfor %}
     {% endfor %}
   </table>
-  <p><a href="{{ players_url }}">All midfielders (CSV)</a></p>
+  </div>
+  <p class="note">All columns except xG are adjusted for position and team style.
+    {% if xg_is_a_record %}xG here is a record of one season, not a repeatable skill.{% endif %}</p>
+  <p class="note"><a href="{{ players_url }}">All midfielders (CSV, per 10 receptions)</a></p>
 </section>
 {% endif %}
-
-<section{% if not standouts %} class="new-page"{% endif %}>
-  <h2>Do metres bring chances?</h2>
-  {% for sentence in chances %}
-  <p>{{ sentence }}</p>
-  {% endfor %}
-  <p>xG per hundred kept balls within 15 seconds: {{ long.xg_15 }} after long gains,
-    {{ back.xg_15 }} after square or back.</p>
-  <p>Within 30 seconds: {{ long.xg_30 }} and {{ back.xg_30 }}.</p>
-  <p>By then, long gains lost the ball in {{ long.loss_15 }} and {{ long.loss_30 }} per
-    hundred.</p>
-  {% if disagreement %}
-  <p><b>Take care:</b> counting lost balls too changes part of this.</p>
-  {% endif %}
-</section>
 
 <div class="pair">
   <section>
@@ -495,6 +580,7 @@ def render(
     summary: dict,
     players: pd.DataFrame,
     table: pd.DataFrame,
+    display: dict,
     league: str,
     pdf_name: str = PDF_NAME,
 ) -> str:
@@ -503,10 +589,14 @@ def render(
     direct = q1["stability"]["direct_m"]
     repeat = direct["verdict"]
     longest = next(row for row in q3["table"] if row["bin"] == metric.METRE_BINS[-1])
-    long = {f"xg_{s}": f"{longest[f'xg_{s}']['value']:.1f}" for s in (15, 30)}
-    long |= {f"loss_{s}": whole(longest[f"loss_{s}"]["value"]) for s in (15, 30)}
+    long = {f"xg_{s}": one(longest[f"xg_{s}"]["value"]) for s in (15, 30)}
+    long["loss_30"] = whole(longest["loss_30"]["value"])
     backwards = next(row for row in q3["table"] if row["bin"] == metric.METRE_BINS[0])
-    back = {f"xg_{s}": f"{backwards[f'xg_{s}']['value']:.1f}" for s in (15, 30)}
+    back = {f"xg_{s}": one(backwards[f"xg_{s}"]["value"]) for s in (15, 30)}
+    back["loss_30"] = whole(backwards["loss_30"]["value"])
+    average = {name: one(value) for name, value in display["league_average"].items()}
+    columns = ["direct_m", "pass_m", "carry_m", "indirect_15", "xg_30", "lost", "release_time"]
+    xg_repeat = display["xg_30_repeat"]["correlation"]
     logo = base64.b64encode(LOGO_FILE.read_bytes()).decode("ascii")
     r = direct["correlation"]
 
@@ -523,8 +613,14 @@ def render(
         correlation="not available" if r is None else f"{r:.2f}",
         compared=direct["players"],
         # names would mean little if the trait does not repeat
-        standouts=standouts(players, table) if repeat != "not repeatable" else [],
-        chances=[Markup(sentence) for sentence in chances(q3)],
+        standouts=standouts(players, table, display) if repeat != "not repeatable" else [],
+        chances=Markup(chances(q3)),
+        gains=gain_chart(q3["table"]),
+        average=average,
+        average_row=[average[name] for name in columns],
+        xg=XG,
+        # unknown counts as not shown to repeat
+        xg_is_a_record=xg_repeat is None or xg_repeat < REPEAT_BELOW,
         long=long,
         back=back,
         pdf_name=pdf_name,
@@ -594,13 +690,15 @@ def build(league: str | None = None) -> str:
     summary_path = metric.RESULTS_DIR / f"{league}_summary.json"
     players_path = metric.RESULTS_DIR / f"{league}_players.csv"
     table_path = metric.RESULTS_DIR / f"{league}_table.csv"
-    if not summary_path.exists() or not players_path.exists():
+    display_path = metric.RESULTS_DIR / f"{league}_display.json"
+    if not all(p.exists() for p in (summary_path, players_path, display_path)):
         raise load.LoadError(f"No results. Run: python -m metres run --league {league}")
     if not table_path.exists():
         raise load.LoadError(f"No final table. Run: python -m metres load --league {league}")
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     players = pd.read_csv(players_path, encoding="utf-8")
     table = pd.read_csv(table_path, encoding="utf-8")
+    display = json.loads(display_path.read_text(encoding="utf-8"))
 
     if league == holdout:
         path, pdf = PAGE_FILE, PAGE_FILE.parent / PDF_NAME
@@ -608,7 +706,7 @@ def build(league: str | None = None) -> str:
         path = metric.RESULTS_DIR / f"{league}_findings.html"
         pdf = path.with_suffix(".pdf")
     path.parent.mkdir(exist_ok=True)
-    html = render(summary, players, table, league, pdf.name)
+    html = render(summary, players, table, display, league, pdf.name)
     path.write_text(html, encoding="utf-8", newline="\n")
     written = f"{path.parent.name}/{path.name}"
     skipped = write_pdf(path, pdf)

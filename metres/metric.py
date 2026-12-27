@@ -511,6 +511,32 @@ def extra_checks(df: pd.DataFrame) -> dict:
     return result
 
 
+# ---- numbers only the findings page shows ----
+
+
+def display(df: pd.DataFrame, players: pd.DataFrame) -> dict:
+    """League averages per reception and each midfielder's xG. No verdict depends on these."""
+    cm = df[df["group"] == "CM"]
+    averaged = ["direct_m", "pass_m", "carry_m", "indirect_15", "total_15", "release_time"]
+    average = {name: cm[name].mean() for name in averaged}
+    average["lost"] = 100 * cm["lost"].mean()
+    average["xg_30"] = 100 * cm["xg_30_kept"].mean()
+    halves = half_values(df, "xg_30_kept")  # the same test of repeatability as for the traits
+    keys = ["player_id", "team_id"]
+    xg = 100 * cm.groupby(keys)["xg_30_kept"].mean()
+    return {
+        "league_average": average,
+        "xg_30_repeat": {
+            "correlation": correlation(halves["first"], halves["second"]),
+            "players": len(halves),
+        },
+        "players": xg.reindex(players.set_index(keys).index)
+        .rename("xg_30")
+        .reset_index()
+        .to_dict("records"),
+    }
+
+
 # ---- the run command ----
 
 
@@ -622,6 +648,7 @@ def run(league: str, engine: Engine | None = None) -> str:
     )
     summary = plain(summary)
     write_json(summary_path, summary)
+    write_json(RESULTS_DIR / f"{league}_display.json", plain(display(df, players)))
     if settings.get("role") == "holdout":
         write_json(RESULTS_DIR / "facts.json", facts(summary))
         charts.draw(summary, players, RESULTS_DIR)

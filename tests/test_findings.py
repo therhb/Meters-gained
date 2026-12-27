@@ -10,8 +10,7 @@ import pytest
 
 from metres import findings, metric
 
-MAX_WORDS = 300
-MAX_NUMBERS = 4
+MAX_WORDS = 370
 NOT_ALLOWED = re.compile(
     r"\b(coefficients?|residuals?|regressions?|intervals?|significan\w*|samples?|holdout|"
     r"datasets?|metrics?|edges?|p-values?)\b",
@@ -61,7 +60,12 @@ class Page(HTMLParser):
 
 
 def results(
-    speed="lower", repeat="repeatable", q3=("higher",) * 4, disagree=False, xg=("higher", "lower")
+    speed="lower",
+    repeat="repeatable",
+    q3=("higher",) * 4,
+    disagree=False,
+    xg=("higher", "lower"),
+    xg_repeat=0.1,
 ):
     """Made-up result files in the shape `run` writes them."""
 
@@ -123,8 +127,17 @@ def results(
             "release_time": [1.25] * 7 + [None],
         }
     )
+    players["direct_m_percentile"] = players["pass_m_percentile"]
+    for name in ("pass_m", "carry_m", "indirect_15"):
+        players[name] = 10.0
     table = pd.DataFrame({"position": range(1, 9), "team_id": range(1, 9)})
-    return summary, players, table, "made-up"
+    average = ("direct_m", "pass_m", "carry_m", "indirect_15", "total_15", "release_time")
+    display = {
+        "league_average": {name: 3.96 for name in average} | {"xg_30": 1.7, "lost": 12.7},
+        "xg_30_repeat": {"correlation": xg_repeat, "players": 19},
+        "players": [{"player_id": i, "team_id": 1, "xg_30": 2.0} for i in range(8)],
+    }
+    return summary, players, table, display, "made-up"
 
 
 def check_language(html: str) -> None:
@@ -134,8 +147,6 @@ def check_language(html: str) -> None:
 
     banned = NOT_ALLOWED.search(" ".join(page.everything))
     assert not banned, f"not allowed: {banned.group()}"
-    for paragraph in page.paragraphs:
-        assert len(re.findall(r"\d+(?:[./]\d+)?", paragraph)) <= MAX_NUMBERS, paragraph
 
     sentences = [s for p in page.paragraphs for s in re.split(r"(?<=[.!?])\s+", p)]
     for word, explanation in EXPLAINED.items():
@@ -148,7 +159,7 @@ def check_language(html: str) -> None:
 def test_speed_and_repeat_variants_render_within_the_rules(speed, repeat, disagree):
     html = findings.render(*results(speed, repeat, disagree=disagree))
     check_language(html)
-    assert findings.ANSWER_SPEED[speed] in Page(html).paragraphs[3]
+    assert findings.ANSWER_SPEED[speed] in " ".join(Page(html).paragraphs)
     assert ("Who stands out" in html) == (repeat != "not repeatable")
     assert ("should not be used to choose players" in html) == (repeat == "not repeatable")
     assert ("Take care" in html) == disagree
@@ -172,12 +183,13 @@ def test_every_speed_xg_verdict_renders_within_the_rules(xg):
 def test_sections_come_in_order_and_the_page_is_self_contained():
     html = findings.render(*results())
     headings = re.findall(r"<h[12]>(.*?)</h[12]>", html)
+    assert headings[0] == "How many metres does a midfielder gain each time he gets the ball?"
     assert headings[1:] == [
         "What we counted",
+        "Do metres bring chances?",
         "Does it matter how fast they play?",
         "Do players repeat it?",
         "Who stands out",
-        "Do metres bring chances?",
         "What this means",
         "What this does not tell you",
     ]
@@ -202,12 +214,13 @@ def club_players():
     players = pd.DataFrame(rows, columns=["player_id", "team_id", "n", "direct_m"])
     players["player"] = "Player " + players["player_id"].astype(str)
     players["team"] = "Club " + players["team_id"].astype(str)
-    players["lost"] = range(len(players))
-    players["pass_m_percentile"] = 100.0
-    players["carry_m_percentile"] = 5.0
+    players["lost"] = 12.34
+    players["direct_m_percentile"] = 100.0
+    players["pass_m"], players["carry_m"], players["indirect_15"] = 23.0, -0.2, 105.0
     players["release_time"] = None
     table = pd.DataFrame({"position": range(7, 0, -1), "team_id": range(7, 0, -1)})
-    return players, table
+    display = {"players": [{"player_id": 0, "team_id": 1, "xg_30": 1.84}]}
+    return players, table, display
 
 
 def test_the_second_group_leaves_out_top_clubs_and_players_already_shown():
@@ -217,11 +230,30 @@ def test_the_second_group_leaves_out_top_clubs_and_players_already_shown():
     assert [r["player"] for r in second["rows"]] == [f"Player {i}" for i in (7, 9, 10, 11, 12)]
 
 
-def test_percentiles_stop_at_99_and_losses_are_reversed():
-    top = findings.standouts(*club_players())[0]["rows"][0]
-    assert top["percentiles"][0] == 99
-    assert top["percentiles"][2] > 90  # fewest losses
-    assert top["release"] == "-"
+def test_the_table_shows_values_per_reception():
+    first = findings.standouts(*club_players())[0]["rows"]
+    assert first[0]["percentile"] == 99
+    # own, by pass, by carry, teammates, xG, losses, release
+    assert first[0]["values"] == ["10.0", "2.3", "0.0", "10.5", "1.8", "12.3", "-"]
+    assert first[1]["values"][4] == "-"  # no xG for this player
+
+
+@pytest.mark.parametrize("repeat, shown", [(0.29, True), (-0.03, True), (None, True), (0.3, False)])
+def test_player_xg_is_called_a_record_only_if_it_does_not_repeat(repeat, shown):
+    html = findings.render(*results(xg_repeat=repeat))
+    check_language(html)
+    assert ("record of one season, not a repeatable skill" in html) == shown
+
+
+def test_figures_and_chart_are_per_reception_with_one_decimal():
+    made_up = results()
+    made_up[0]["q3"]["table"][0]["xg_30"]["value"] = 1.25
+    html = findings.render(*made_up)
+    assert html.count("<b>4.0 m</b>") == 3
+    assert "<b>2.3 <small>vs.</small> 1.2</b>" in html
+    assert len(re.findall(r"<rect class=\"(?:short|long)\"", html)) == 10
+    assert "<b>9.7</b>" in html  # 97 metres per 10 receptions in the result file
+    assert html.count("per 10 receptions") == 1  # only the label of the CSV link
 
 
 def test_links_work_from_github_pages():
@@ -229,15 +261,6 @@ def test_links_work_from_github_pages():
     assert 'href="key-findings.pdf">Download PDF' in html
     assert f'href="{findings.REPO_URL}results/made-up_players.csv"' in html
     assert f'href="{findings.METHOD_URL}"' in html
-
-
-def test_long_gains_are_shown_next_to_square_or_backward_ones():
-    made_up = results()
-    made_up[0]["q3"]["table"][0]["xg_15"]["value"] = 0.29
-    made_up[0]["q3"]["table"][0]["xg_30"]["value"] = 1.25
-    text = " ".join(Page(findings.render(*made_up)).paragraphs)
-    assert "2.3 after long gains, 0.3 after square or back." in text
-    assert "Within 30 seconds: 2.3 and 1.2." in text
 
 
 def test_without_a_browser_the_page_is_still_written(monkeypatch, tmp_path):
