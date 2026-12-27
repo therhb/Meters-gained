@@ -1,0 +1,1024 @@
+{
+ "league": "la-liga",
+ "name": "La Liga 2015/16",
+ "matches": 380,
+ "q1": {
+  "players": 45,
+  "stability": {
+   "direct_m": {
+    "correlation": 0.5966,
+    "players": 41,
+    "verdict": "repeatable"
+   },
+   "pass_m": {
+    "correlation": 0.5998,
+    "players": 41,
+    "verdict": "repeatable"
+   },
+   "carry_m": {
+    "correlation": 0.6557,
+    "players": 41,
+    "verdict": "repeatable"
+   },
+   "lost": {
+    "correlation": 0.3796,
+    "players": 41,
+    "verdict": "weak signal"
+   },
+   "release_time": {
+    "correlation": 0.8036,
+    "players": 38,
+    "verdict": "repeatable"
+   },
+   "indirect_15": {
+    "correlation": 0.0011,
+    "players": 41
+   },
+   "total_15": {
+    "correlation": 0.2805,
+    "players": 41
+   }
+  },
+  "trait_correlations": {
+   "direct_m / pass_m": 0.8874,
+   "direct_m / carry_m": 0.5396,
+   "direct_m / lost": 0.0205,
+   "direct_m / release_time": 0.448,
+   "pass_m / carry_m": 0.1729,
+   "pass_m / lost": -0.1006,
+   "pass_m / release_time": 0.2568,
+   "carry_m / lost": 0.0931,
+   "carry_m / release_time": 0.6718,
+   "lost / release_time": -0.2388
+  },
+  "top_10_overlap_without_backward_metres": 9,
+  "halves_direct_m": [
+   {
+    "player": "Roque Mesa",
+    "team": "Las Palmas",
+    "first": 44.0164,
+    "second": 27.2253
+   },
+   {
+    "player": "Grzegorz Krychowiak",
+    "team": "Sevilla",
+    "first": 25.3172,
+    "second": 30.1638
+   },
+   {
+    "player": "Koke",
+    "team": "Atlético Madrid",
+    "first": 30.5997,
+    "second": 44.8107
+   },
+   {
+    "player": "Sergio Busquets",
+    "team": "Barcelona",
+    "first": 34.846,
+    "second": 36.8237
+   },
+   {
+    "player": "Andrés Iniesta",
+    "team": "Barcelona",
+    "first": 59.3987,
+    "second": 53.415
+   },
+   {
+    "player": "Luka Modrić",
+    "team": "Real Madrid",
+    "first": 53.964,
+    "second": 55.6273
+   },
+   {
+    "player": "Ivan Rakitić",
+    "team": "Barcelona",
+    "first": 31.3038,
+    "second": 6.7013
+   },
+   {
+    "player": "Casemiro",
+    "team": "Real Madrid",
+    "first": 35.9837,
+    "second": 11.7123
+   },
+   {
+    "player": "Toni Kroos",
+    "team": "Real Madrid",
+    "first": 51.3958,
+    "second": 55.022
+   },
+   {
+    "player": "Celso Borges",
+    "team": "RC Deportivo La Coruña",
+    "first": 35.211,
+    "second": 38.2897
+   },
+   {
+    "player": "Alfred N'Diaye",
+    "team": "Real Betis",
+    "first": 55.2149,
+    "second": 32.5332
+   },
+   {
+    "player": "Jefferson Lerma",
+    "team": "Levante UD",
+    "first": 40.8954,
+    "second": 23.3182
+   },
+   {
+    "player": "Steven Nzonzi",
+    "team": "Sevilla",
+    "first": 50.8369,
+    "second": 40.2199
+   },
+   {
+    "player": "Sergi Roberto",
+    "team": "Barcelona",
+    "first": 49.3433,
+    "second": 18.4235
+   },
+   {
+    "player": "Gabi",
+    "team": "Atlético Madrid",
+    "first": 66.8917,
+    "second": 56.0091
+   },
+   {
+    "player": "Mikel San José",
+    "team": "Athletic Club",
+    "first": 35.8752,
+    "second": 44.3796
+   },
+   {
+    "player": "Beñat Etxebarria",
+    "team": "Athletic Club",
+    "first": 28.7131,
+    "second": 39.7873
+   },
+   {
+    "player": "Recio",
+    "team": "Málaga",
+    "first": 45.67,
+    "second": 36.8596
+   },
+   {
+    "player": "Dani Parejo",
+    "team": "Valencia",
+    "first": 67.7171,
+    "second": 67.4194
+   },
+   {
+    "player": "Rubén Pérez",
+    "team": "Granada",
+    "first": 48.208,
+    "second": 36.0829
+   },
+   {
+    "player": "Asier Illarramendi",
+    "team": "Real Sociedad",
+    "first": 55.4949,
+    "second": 48.7745
+   },
+   {
+    "player": "Gonzalo Escalante",
+    "team": "Eibar",
+    "first": 33.1981,
+    "second": 23.29
+   },
+   {
+    "player": "Pedro Mosquera",
+    "team": "RC Deportivo La Coruña",
+    "first": 26.7271,
+    "second": 30.4101
+   },
+   {
+    "player": "Mehdi Lacen",
+    "team": "Getafe",
+    "first": 40.3415,
+    "second": 28.6432
+   },
+   {
+    "player": "Javi Fuego",
+    "team": "Valencia",
+    "first": 52.522,
+    "second": 35.3426
+   },
+   {
+    "player": "Manu Trigueros",
+    "team": "Villarreal",
+    "first": 48.5681,
+    "second": 40.8261
+   },
+   {
+    "player": "Dani García",
+    "team": "Eibar",
+    "first": 36.3573,
+    "second": 32.5355
+   },
+   {
+    "player": "Daniel Wass",
+    "team": "Celta Vigo",
+    "first": 44.6155,
+    "second": 38.6395
+   },
+   {
+    "player": "Pablo Hernández",
+    "team": "Celta Vigo",
+    "first": 31.1286,
+    "second": 23.4952
+   },
+   {
+    "player": "Pape Diop",
+    "team": "Espanyol",
+    "first": 34.1273,
+    "second": 42.343
+   },
+   {
+    "player": "Rubén Pardo",
+    "team": "Real Sociedad",
+    "first": 45.035,
+    "second": 55.2671
+   },
+   {
+    "player": "Vicente Gómez",
+    "team": "Las Palmas",
+    "first": 23.3409,
+    "second": 21.1804
+   },
+   {
+    "player": "André Gomes",
+    "team": "Valencia",
+    "first": 54.7755,
+    "second": 43.1198
+   },
+   {
+    "player": "Sergio Álvarez",
+    "team": "Sporting Gijón",
+    "first": 12.8044,
+    "second": 27.631
+   },
+   {
+    "player": "Omar Mascarell",
+    "team": "Sporting Gijón",
+    "first": 25.5023,
+    "second": 22.7654
+   },
+   {
+    "player": "Bruno Soriano",
+    "team": "Villarreal",
+    "first": 30.503,
+    "second": 36.576
+   },
+   {
+    "player": "Verza",
+    "team": "Levante UD",
+    "first": 31.0192,
+    "second": 40.6017
+   },
+   {
+    "player": "Fran Rico",
+    "team": "Granada",
+    "first": 54.0129,
+    "second": 46.053
+   },
+   {
+    "player": "Juan Rodríguez",
+    "team": "Getafe",
+    "first": 34.4926,
+    "second": 13.2016
+   },
+   {
+    "player": "Roberto Trashorras",
+    "team": "Rayo Vallecano",
+    "first": 48.1637,
+    "second": 48.7805
+   },
+   {
+    "player": "Petros",
+    "team": "Real Betis",
+    "first": 45.1556,
+    "second": 26.2375
+   }
+  ]
+ },
+ "q2": {
+  "actions": 55557,
+  "bins": [
+   {
+    "bin": "up to 0.5 s",
+    "total_15": {
+     "value": 119.2777,
+     "lo": 116.0472,
+     "hi": 122.761
+    },
+    "n": 17040,
+    "direct_m": {
+     "value": -0.3501,
+     "lo": -1.7136,
+     "hi": 1.2356
+    },
+    "indirect_15": {
+     "value": 119.6327,
+     "lo": 116.617,
+     "hi": 122.8484
+    },
+    "lost": {
+     "value": 13.8286,
+     "lo": 13.2199,
+     "hi": 14.4357
+    },
+    "xg_15": {
+     "value": 0.6665,
+     "lo": 0.5916,
+     "hi": 0.7503
+    },
+    "xg_30": {
+     "value": 1.6405,
+     "lo": 1.482,
+     "hi": 1.7996
+    },
+    "loss_15": {
+     "value": 29.2142,
+     "lo": 28.5505,
+     "hi": 29.8745
+    },
+    "loss_30": {
+     "value": 46.3916,
+     "lo": 45.6288,
+     "hi": 47.2505
+    }
+   },
+   {
+    "bin": "0.5-1 s",
+    "total_15": {
+     "value": 144.1095,
+     "lo": 140.0596,
+     "hi": 147.9195
+    },
+    "n": 9500,
+    "direct_m": {
+     "value": 22.6392,
+     "lo": 20.7082,
+     "hi": 24.7616
+    },
+    "indirect_15": {
+     "value": 121.4888,
+     "lo": 117.6752,
+     "hi": 124.4825
+    },
+    "lost": {
+     "value": 7.2784,
+     "lo": 6.8088,
+     "hi": 7.7165
+    },
+    "xg_15": {
+     "value": 0.7315,
+     "lo": 0.6324,
+     "hi": 0.8289
+    },
+    "xg_30": {
+     "value": 1.7768,
+     "lo": 1.5934,
+     "hi": 1.9666
+    },
+    "loss_15": {
+     "value": 24.9351,
+     "lo": 24.212,
+     "hi": 25.6319
+    },
+    "loss_30": {
+     "value": 43.0763,
+     "lo": 42.1469,
+     "hi": 44.0784
+    }
+   },
+   {
+    "bin": "1-2 s",
+    "total_15": {
+     "value": 162.3537,
+     "lo": 158.2062,
+     "hi": 166.2179
+    },
+    "n": 16107,
+    "direct_m": {
+     "value": 51.3394,
+     "lo": 49.4897,
+     "hi": 53.2768
+    },
+    "indirect_15": {
+     "value": 111.0173,
+     "lo": 107.5704,
+     "hi": 113.8092
+    },
+    "lost": {
+     "value": 9.8832,
+     "lo": 9.4139,
+     "hi": 10.3378
+    },
+    "xg_15": {
+     "value": 0.6961,
+     "lo": 0.618,
+     "hi": 0.7682
+    },
+    "xg_30": {
+     "value": 1.8126,
+     "lo": 1.6428,
+     "hi": 1.9593
+    },
+    "loss_15": {
+     "value": 22.7292,
+     "lo": 22.1176,
+     "hi": 23.3538
+    },
+    "loss_30": {
+     "value": 40.7607,
+     "lo": 40.0593,
+     "hi": 41.4842
+    }
+   },
+   {
+    "bin": "2-3 s",
+    "total_15": {
+     "value": 165.4859,
+     "lo": 160.5999,
+     "hi": 169.8564
+    },
+    "n": 6539,
+    "direct_m": {
+     "value": 72.8286,
+     "lo": 69.9643,
+     "hi": 76.2687
+    },
+    "indirect_15": {
+     "value": 92.659,
+     "lo": 88.3269,
+     "hi": 96.2062
+    },
+    "lost": {
+     "value": 10.7231,
+     "lo": 10.0111,
+     "hi": 11.353
+    },
+    "xg_15": {
+     "value": 0.701,
+     "lo": 0.5821,
+     "hi": 0.8171
+    },
+    "xg_30": {
+     "value": 1.933,
+     "lo": 1.7057,
+     "hi": 2.1613
+    },
+    "loss_15": {
+     "value": 20.788,
+     "lo": 19.9893,
+     "hi": 21.604
+    },
+    "loss_30": {
+     "value": 39.2093,
+     "lo": 38.0837,
+     "hi": 40.2907
+    }
+   },
+   {
+    "bin": "3-5 s",
+    "total_15": {
+     "value": 189.0864,
+     "lo": 183.7498,
+     "hi": 193.7816
+    },
+    "n": 5067,
+    "direct_m": {
+     "value": 107.106,
+     "lo": 102.8975,
+     "hi": 110.676
+    },
+    "indirect_15": {
+     "value": 81.9912,
+     "lo": 78.3596,
+     "hi": 85.925
+    },
+    "lost": {
+     "value": 9.8248,
+     "lo": 9.176,
+     "hi": 10.4607
+    },
+    "xg_15": {
+     "value": 0.5593,
+     "lo": 0.4797,
+     "hi": 0.6525
+    },
+    "xg_30": {
+     "value": 1.6104,
+     "lo": 1.4282,
+     "hi": 1.7879
+    },
+    "loss_15": {
+     "value": 18.4693,
+     "lo": 17.4981,
+     "hi": 19.3458
+    },
+    "loss_30": {
+     "value": 36.825,
+     "lo": 35.6056,
+     "hi": 38.0311
+    }
+   },
+   {
+    "bin": "over 5 s",
+    "total_15": {
+     "value": 211.0043,
+     "lo": 201.2632,
+     "hi": 219.8427
+    },
+    "n": 1304,
+    "direct_m": {
+     "value": 163.5679,
+     "lo": 155.3399,
+     "hi": 170.6832
+    },
+    "indirect_15": {
+     "value": 47.5866,
+     "lo": 41.0526,
+     "hi": 54.3834
+    },
+    "lost": {
+     "value": 11.6001,
+     "lo": 10.1986,
+     "hi": 12.9149
+    },
+    "xg_15": {
+     "value": 0.7137,
+     "lo": 0.5384,
+     "hi": 0.9146
+    },
+    "xg_30": {
+     "value": 1.5747,
+     "lo": 1.2667,
+     "hi": 1.9183
+    },
+    "loss_15": {
+     "value": 13.1831,
+     "lo": 11.7969,
+     "hi": 14.7348
+    },
+    "loss_30": {
+     "value": 30.406,
+     "lo": 28.4979,
+     "hi": 32.5837
+    }
+   }
+  ],
+  "quick_minus_slow": {
+   "total_15": {
+    "value": -53.0754,
+    "lo": -56.7659,
+    "hi": -49.4636,
+    "verdict": "lower"
+   },
+   "direct_m": {
+    "value": -88.2834,
+    "lo": -90.6166,
+    "hi": -85.4152,
+    "verdict": "lower"
+   },
+   "indirect_15": {
+    "value": 35.1985,
+    "lo": 31.5836,
+    "hi": 38.3904,
+    "verdict": "higher"
+   },
+   "lost": {
+    "value": 1.1145,
+    "lo": 0.5186,
+    "hi": 1.6994,
+    "verdict": "higher"
+   },
+   "xg_15": {
+    "value": 0.0406,
+    "lo": -0.0467,
+    "hi": 0.1272,
+    "verdict": "no detectable difference"
+   },
+   "xg_30": {
+    "value": -0.0884,
+    "lo": -0.2788,
+    "hi": 0.0898,
+    "verdict": "no detectable difference"
+   },
+   "loss_15": {
+    "value": 8.5718,
+    "lo": 7.812,
+    "hi": 9.4053,
+    "verdict": "higher"
+   },
+   "loss_30": {
+    "value": 7.8332,
+    "lo": 6.8842,
+    "hi": 8.7672,
+    "verdict": "higher"
+   }
+  },
+  "check_same_pass_end_indirect_15": {
+   "value": 10.169,
+   "lo": 4.8836,
+   "hi": 15.0526,
+   "verdict": "higher"
+  }
+ },
+ "q3": {
+  "actions": 58906,
+  "table": [
+   {
+    "bin": "0 or backwards",
+    "n": 23891,
+    "xg_15": {
+     "value": 0.2942,
+     "lo": 0.2485,
+     "hi": 0.3377
+    },
+    "loss_15": {
+     "value": 25.4862,
+     "lo": 24.8885,
+     "hi": 26.1174
+    },
+    "xg_30": {
+     "value": 1.2491,
+     "lo": 1.1394,
+     "hi": 1.3628
+    },
+    "loss_30": {
+     "value": 44.5177,
+     "lo": 43.7336,
+     "hi": 45.347
+    },
+    "lost": {
+     "value": 14.1173,
+     "lo": 13.623,
+     "hi": 14.6358
+    }
+   },
+   {
+    "bin": "0-5 m",
+    "n": 10209,
+    "xg_15": {
+     "value": 0.4906,
+     "lo": 0.4102,
+     "hi": 0.5755
+    },
+    "loss_15": {
+     "value": 27.6283,
+     "lo": 26.8403,
+     "hi": 28.4463
+    },
+    "xg_30": {
+     "value": 1.4549,
+     "lo": 1.2824,
+     "hi": 1.6298
+    },
+    "loss_30": {
+     "value": 45.7175,
+     "lo": 44.7896,
+     "hi": 46.6949
+    },
+    "lost": {
+     "value": 26.788,
+     "lo": 25.9096,
+     "hi": 27.6618
+    }
+   },
+   {
+    "bin": "5-10 m",
+    "n": 8382,
+    "xg_15": {
+     "value": 0.6704,
+     "lo": 0.5689,
+     "hi": 0.7694
+    },
+    "loss_15": {
+     "value": 23.319,
+     "lo": 22.5673,
+     "hi": 24.172
+    },
+    "xg_30": {
+     "value": 1.7722,
+     "lo": 1.5705,
+     "hi": 1.9641
+    },
+    "loss_30": {
+     "value": 41.1019,
+     "lo": 40.0368,
+     "hi": 42.1696
+    },
+    "lost": {
+     "value": 8.6251,
+     "lo": 8.081,
+     "hi": 9.2211
+    }
+   },
+   {
+    "bin": "10-20 m",
+    "n": 10817,
+    "xg_15": {
+     "value": 0.9624,
+     "lo": 0.8647,
+     "hi": 1.073
+    },
+    "loss_15": {
+     "value": 23.3454,
+     "lo": 22.6952,
+     "hi": 24.1124
+    },
+    "xg_30": {
+     "value": 2.046,
+     "lo": 1.8786,
+     "hi": 2.2256
+    },
+    "loss_30": {
+     "value": 39.3305,
+     "lo": 38.4739,
+     "hi": 40.3199
+    },
+    "lost": {
+     "value": 4.5499,
+     "lo": 4.2054,
+     "hi": 4.8762
+    }
+   },
+   {
+    "bin": "over 20 m",
+    "n": 5607,
+    "xg_15": {
+     "value": 1.9455,
+     "lo": 1.7511,
+     "hi": 2.1497
+    },
+    "loss_15": {
+     "value": 21.7166,
+     "lo": 20.7354,
+     "hi": 22.5959
+    },
+    "xg_30": {
+     "value": 3.1609,
+     "lo": 2.8727,
+     "hi": 3.4389
+    },
+    "loss_30": {
+     "value": 34.9283,
+     "lo": 33.8534,
+     "hi": 35.9686
+    },
+    "lost": {
+     "value": 3.2518,
+     "lo": 2.8918,
+     "hi": 3.6475
+    }
+   }
+  ],
+  "verdicts": {
+   "xg_15": {
+    "forward": {
+     "value": 0.6288,
+     "lo": 0.5631,
+     "hi": 0.6942,
+     "verdict": "higher"
+    },
+    "over_20": {
+     "value": 1.2253,
+     "lo": 1.0395,
+     "hi": 1.4135,
+     "verdict": "higher"
+    }
+   },
+   "xg_30": {
+    "forward": {
+     "value": 0.7693,
+     "lo": 0.6542,
+     "hi": 0.8928,
+     "verdict": "higher"
+    },
+    "over_20": {
+     "value": 1.3861,
+     "lo": 1.1132,
+     "hi": 1.65,
+     "verdict": "higher"
+    }
+   }
+  },
+  "check_losses_as_zero": {
+   "xg_15": {
+    "forward": {
+     "value": 0.4772,
+     "lo": 0.4272,
+     "hi": 0.5292,
+     "verdict": "higher"
+    },
+    "over_20": {
+     "value": 0.9818,
+     "lo": 0.8401,
+     "hi": 1.1245,
+     "verdict": "higher"
+    }
+   },
+   "xg_30": {
+    "forward": {
+     "value": 0.4964,
+     "lo": 0.4316,
+     "hi": 0.5679,
+     "verdict": "higher"
+    },
+    "over_20": {
+     "value": 1.0255,
+     "lo": 0.8559,
+     "hi": 1.2006,
+     "verdict": "higher"
+    }
+   }
+  },
+  "disagreements": []
+ },
+ "q4": [
+  {
+   "quarter": 1,
+   "direct_m": {
+    "value": 22.6059,
+    "lo": 20.4142,
+    "hi": 25.0763
+   },
+   "lost": {
+    "value": 13.4222,
+    "lo": 12.821,
+    "hi": 14.0619
+   },
+   "release_time": {
+    "value": 1.2182,
+    "lo": 1.1958,
+    "hi": 1.2431
+   },
+   "xg_15": {
+    "value": 0.5282,
+    "lo": 0.4516,
+    "hi": 0.5925
+   },
+   "xg_30": {
+    "value": 1.4979,
+    "lo": 1.2974,
+    "hi": 1.6916
+   }
+  },
+  {
+   "quarter": 2,
+   "direct_m": {
+    "value": 36.1373,
+    "lo": 33.5856,
+    "hi": 38.3345
+   },
+   "lost": {
+    "value": 13.005,
+    "lo": 12.3333,
+    "hi": 13.6175
+   },
+   "release_time": {
+    "value": 1.3599,
+    "lo": 1.3323,
+    "hi": 1.3869
+   },
+   "xg_15": {
+    "value": 0.5729,
+    "lo": 0.4872,
+    "hi": 0.6843
+   },
+   "xg_30": {
+    "value": 1.4741,
+    "lo": 1.2806,
+    "hi": 1.6882
+   }
+  },
+  {
+   "quarter": 3,
+   "direct_m": {
+    "value": 40.4182,
+    "lo": 38.3558,
+    "hi": 42.6881
+   },
+   "lost": {
+    "value": 12.7439,
+    "lo": 12.1215,
+    "hi": 13.3118
+   },
+   "release_time": {
+    "value": 1.3896,
+    "lo": 1.3654,
+    "hi": 1.4136
+   },
+   "xg_15": {
+    "value": 0.5917,
+    "lo": 0.5132,
+    "hi": 0.6732
+   },
+   "xg_30": {
+    "value": 1.5638,
+    "lo": 1.3865,
+    "hi": 1.7647
+   }
+  },
+  {
+   "quarter": 4,
+   "direct_m": {
+    "value": 38.2109,
+    "lo": 35.9443,
+    "hi": 40.6682
+   },
+   "lost": {
+    "value": 12.9108,
+    "lo": 12.3102,
+    "hi": 13.4614
+   },
+   "release_time": {
+    "value": 1.3329,
+    "lo": 1.3054,
+    "hi": 1.3645
+   },
+   "xg_15": {
+    "value": 0.8226,
+    "lo": 0.6925,
+    "hi": 0.9482
+   },
+   "xg_30": {
+    "value": 2.0395,
+    "lo": 1.7913,
+    "hi": 2.2938
+   }
+  },
+  {
+   "quarter": 5,
+   "direct_m": {
+    "value": 47.6277,
+    "lo": 45.1185,
+    "hi": 50.1494
+   },
+   "lost": {
+    "value": 11.6041,
+    "lo": 11.0301,
+    "hi": 12.2506
+   },
+   "release_time": {
+    "value": 1.413,
+    "lo": 1.3827,
+    "hi": 1.4482
+   },
+   "xg_15": {
+    "value": 0.8522,
+    "lo": 0.6736,
+    "hi": 1.028
+   },
+   "xg_30": {
+    "value": 2.1058,
+    "lo": 1.7375,
+    "hi": 2.4811
+   }
+  },
+  {
+   "quarter": 6,
+   "direct_m": {
+    "value": 54.0183,
+    "lo": 51.1489,
+    "hi": 56.5011
+   },
+   "lost": {
+    "value": 12.6509,
+    "lo": 12.0961,
+    "hi": 13.2349
+   },
+   "release_time": {
+    "value": 1.435,
+    "lo": 1.4016,
+    "hi": 1.4658
+   },
+   "xg_15": {
+    "value": 0.6744,
+    "lo": 0.5825,
+    "hi": 0.7767
+   },
+   "xg_30": {
+    "value": 1.6564,
+    "lo": 1.4687,
+    "hi": 1.8376
+   }
+  }
+ ],
+ "time_to_shot": {
+  "share_of_receptions": 11.369,
+  "median_seconds": 18.171,
+  "share_within": {
+   "5": 3.5538,
+   "10": 20.3375,
+   "15": 39.8238,
+   "20": 54.293,
+   "30": 73.6897,
+   "45": 88.1887,
+   "60": 94.3855
+  }
+ },
+ "hypotheses": []
+}

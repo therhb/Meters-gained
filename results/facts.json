@@ -1,0 +1,177 @@
+{
+ "league": "La Liga 2015/16",
+ "matches": 380,
+ "midfielders": 45,
+ "units": {
+  "metres": "per 10 receptions",
+  "losses_and_xg": "per 100 actions",
+  "release_time": "seconds"
+ },
+ "rules": {
+  "repeatable_from_correlation": 0.5,
+  "weak_signal_from_correlation": 0.3,
+  "interval_percent": 90,
+  "quick_up_to_seconds": 1,
+  "slow_over_seconds": 2,
+  "forward_over_metres": 0,
+  "long_over_metres": 20,
+  "metres_counted_for_seconds": 15,
+  "xg_counted_for_seconds": [
+   15,
+   30
+  ]
+ },
+ "q1_repeatable": {
+  "direct_m": {
+   "correlation": 0.5966,
+   "players": 41,
+   "verdict": "repeatable"
+  },
+  "pass_m": {
+   "correlation": 0.5998,
+   "players": 41,
+   "verdict": "repeatable"
+  },
+  "carry_m": {
+   "correlation": 0.6557,
+   "players": 41,
+   "verdict": "repeatable"
+  },
+  "lost": {
+   "correlation": 0.3796,
+   "players": 41,
+   "verdict": "weak signal"
+  },
+  "release_time": {
+   "correlation": 0.8036,
+   "players": 38,
+   "verdict": "repeatable"
+  },
+  "indirect_15": {
+   "correlation": 0.0011,
+   "players": 41
+  },
+  "total_15": {
+   "correlation": 0.2805,
+   "players": 41
+  }
+ },
+ "q2_quick_minus_slow": {
+  "total_15": {
+   "value": -53.0754,
+   "lo": -56.7659,
+   "hi": -49.4636,
+   "verdict": "lower"
+  },
+  "direct_m": {
+   "value": -88.2834,
+   "lo": -90.6166,
+   "hi": -85.4152,
+   "verdict": "lower"
+  },
+  "indirect_15": {
+   "value": 35.1985,
+   "lo": 31.5836,
+   "hi": 38.3904,
+   "verdict": "higher"
+  },
+  "lost": {
+   "value": 1.1145,
+   "lo": 0.5186,
+   "hi": 1.6994,
+   "verdict": "higher"
+  },
+  "xg_15": {
+   "value": 0.0406,
+   "lo": -0.0467,
+   "hi": 0.1272,
+   "verdict": "no detectable difference"
+  },
+  "xg_30": {
+   "value": -0.0884,
+   "lo": -0.2788,
+   "hi": 0.0898,
+   "verdict": "no detectable difference"
+  },
+  "loss_15": {
+   "value": 8.5718,
+   "lo": 7.812,
+   "hi": 9.4053,
+   "verdict": "higher"
+  },
+  "loss_30": {
+   "value": 7.8332,
+   "lo": 6.8842,
+   "hi": 8.7672,
+   "verdict": "higher"
+  }
+ },
+ "q2_same_pass_end_indirect_15": {
+  "value": 10.169,
+  "lo": 4.8836,
+  "hi": 15.0526,
+  "verdict": "higher"
+ },
+ "q3_xg": {
+  "xg_15": {
+   "forward": {
+    "value": 0.6288,
+    "lo": 0.5631,
+    "hi": 0.6942,
+    "verdict": "higher"
+   },
+   "over_20": {
+    "value": 1.2253,
+    "lo": 1.0395,
+    "hi": 1.4135,
+    "verdict": "higher"
+   }
+  },
+  "xg_30": {
+   "forward": {
+    "value": 0.7693,
+    "lo": 0.6542,
+    "hi": 0.8928,
+    "verdict": "higher"
+   },
+   "over_20": {
+    "value": 1.3861,
+    "lo": 1.1132,
+    "hi": 1.65,
+    "verdict": "higher"
+   }
+  }
+ },
+ "q3_check_losses_as_zero_xg": {
+  "xg_15": {
+   "forward": {
+    "value": 0.4772,
+    "lo": 0.4272,
+    "hi": 0.5292,
+    "verdict": "higher"
+   },
+   "over_20": {
+    "value": 0.9818,
+    "lo": 0.8401,
+    "hi": 1.1245,
+    "verdict": "higher"
+   }
+  },
+  "xg_30": {
+   "forward": {
+    "value": 0.4964,
+    "lo": 0.4316,
+    "hi": 0.5679,
+    "verdict": "higher"
+   },
+   "over_20": {
+    "value": 1.0255,
+    "lo": 0.8559,
+    "hi": 1.2006,
+    "verdict": "higher"
+   }
+  }
+ },
+ "q3_disagreements": [],
+ "hypotheses_tested": 0
+}
