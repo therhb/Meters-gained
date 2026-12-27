@@ -10,7 +10,7 @@ import pytest
 
 from metres import findings, metric
 
-MAX_WORDS = 370
+MAX_WORDS = 430
 NOT_ALLOWED = re.compile(
     r"\b(coefficients?|residuals?|regressions?|intervals?|significan\w*|samples?|holdout|"
     r"datasets?|metrics?|edges?|p-values?)\b",
@@ -19,7 +19,6 @@ NOT_ALLOWED = re.compile(
 EXPLAINED = {
     "correlation": "1 means the two halves match perfectly, 0 means no link at all",
     "percentile": "90 means higher than 90 out of 100 midfielders compared",
-    "xG": "the chance that a shot becomes a goal",
 }
 VERDICTS = ["higher", "lower", "no detectable difference"]
 REPEAT = ["repeatable", "weak signal", "not repeatable"]
@@ -148,6 +147,12 @@ def check_language(html: str) -> None:
     banned = NOT_ALLOWED.search(" ".join(page.everything))
     assert not banned, f"not allowed: {banned.group()}"
 
+    old_names = re.search(r"\b(in)?direct\b|kept balls", " ".join(
+        x for x in page.everything if "{" not in x  # not the style sheet
+    ), re.IGNORECASE)  # fmt: skip
+    assert not old_names, f"old wording: {old_names.group()}"
+    assert findings.XG in text, "xG is not explained"
+
     sentences = [s for p in page.paragraphs for s in re.split(r"(?<=[.!?])\s+", p)]
     for word, explanation in EXPLAINED.items():
         using = [s for s in sentences if re.search(rf"\b{word}\b", s, re.IGNORECASE)]
@@ -159,7 +164,7 @@ def check_language(html: str) -> None:
 def test_speed_and_repeat_variants_render_within_the_rules(speed, repeat, disagree):
     html = findings.render(*results(speed, repeat, disagree=disagree))
     check_language(html)
-    assert findings.ANSWER_SPEED[speed] in " ".join(Page(html).paragraphs)
+    assert findings.SPEED_METRES[speed] in " ".join(Page(html).paragraphs)
     assert ("Who stands out" in html) == (repeat != "not repeatable")
     assert ("should not be used to choose players" in html) == (repeat == "not repeatable")
     assert ("Take care" in html) == disagree
@@ -178,6 +183,22 @@ def test_every_speed_xg_verdict_renders_within_the_rules(xg):
     assert findings.speed_xg(results(xg=xg)[0]["q2"]) in Page(html).paragraphs
     if xg == ("no detectable difference",) * 2:
         assert "We found no detectable difference in chances (xG" in html
+
+
+@pytest.mark.parametrize(
+    "speed, xg, sentence",
+    [
+        ("lower", ("no detectable difference",) * 2,
+         "Quick passes went with fewer metres, but we found no detectable difference in chances."),
+        ("lower", ("lower", "lower"), "Quick passes went with fewer metres, and fewer chances."),
+        ("higher", ("lower", "higher"),
+         "Quick passes went with more metres, but mixed results for chances."),
+    ],
+)  # fmt: skip
+def test_the_speed_answer_follows_the_verdicts(speed, xg, sentence):
+    made_up = results(speed, xg=xg)
+    assert findings.answer_speed(made_up[0]["q2"]) == sentence
+    check_language(findings.render(*made_up))
 
 
 def test_sections_come_in_order_and_the_page_is_self_contained():

@@ -38,10 +38,17 @@ ANSWER_REPEAT = {
     "weak signal": "Players repeat it only loosely from one half of the season to the other.",
     "not repeatable": "Players do not repeat their own metres through the season.",
 }
-ANSWER_SPEED = {
-    "lower": "Playing faster matters: the team got less far after quick passes.",
-    "higher": "Playing faster matters: the team got further after quick passes.",
-    NO_DIFFERENCE: "We cannot tell whether playing faster matters.",
+# the headline answer on speed: metres first, then chances
+SPEED_METRES = {
+    "lower": "Quick passes went with fewer metres",
+    "higher": "Quick passes went with more metres",
+    NO_DIFFERENCE: "Quick passes went with no detectable difference in metres",
+}
+SPEED_CHANCES = {
+    "higher": "more chances",
+    "lower": "fewer chances",
+    NO_DIFFERENCE: "we found no detectable difference in chances",
+    "mixed": "mixed results for chances",
 }
 RELEASE = {
     "lower": "From similar places, balls released within 1 second were <b>clearly</b> followed "
@@ -57,7 +64,7 @@ REPEAT_BOX = {
     "weak signal": "Probably, but only loosely.",
     "not repeatable": "No, players do not repeat it.",
 }
-XG = "xG, the chance that a shot becomes a goal"
+XG = "how likely a shot is to become a goal, added up over all shots"
 SPEED_XG = {
     "higher": "Chances (xG) were clearly higher after quick balls.",
     "lower": "Chances (xG) were clearly lower after quick balls.",
@@ -78,7 +85,7 @@ USE = {
     "decisions there.",
     "weak signal": "Use these figures only as a loose first list for video. Let the video "
     "decide who really moves the ball forward.",
-    "not repeatable": "Direct metres should not be used to choose players. Judge how a "
+    "not repeatable": "Own metres should not be used to choose players. Judge how a "
     "midfielder moves the ball on video.",
 }
 
@@ -92,6 +99,16 @@ def one(value: float) -> str:
     if value is None or pd.isna(value):
         return "-"
     return f"{round(value, 1) + 0.0:.1f}"  # + 0.0 turns -0.0 into 0.0
+
+
+def answer_speed(q2: dict) -> str:
+    """One sentence from the verdicts on metres and on xG after 15 and 30 seconds."""
+    verdicts = q2["quick_minus_slow"]
+    metres = verdicts["total_15"]["verdict"]
+    short, long = (verdicts[f"xg_{s}"]["verdict"] for s in (15, 30))
+    chances = short if short == long else "mixed"
+    joiner = "and" if chances == metres else "but"
+    return f"{SPEED_METRES[metres]}, {joiner} {SPEED_CHANCES[chances]}."
 
 
 def speed_xg(q2: dict) -> str:
@@ -162,7 +179,7 @@ def bars(bins: list[dict]) -> dict:
 
 
 def gain_chart(table: list[dict]) -> dict:
-    """xG per 100 kept balls for each gain group: 15 s and 30 s side by side, in SVG units."""
+    """xG per 100 attacks without a loss for each gain group, 15 s beside 30 s, in SVG units."""
     labels = ["0 or back", "0-5 m", "5-10 m", "10-20 m", "over 20 m"]
     values = [[row[f"xg_{s}"]["value"] for s in (15, 30)] for row in table]
     top = max(max(pair) for pair in values) or 1
@@ -181,8 +198,12 @@ def gain_chart(table: list[dict]) -> dict:
             for j, (kind, value) in enumerate(zip(("short", "long"), pair, strict=True))
         ]
         groups.append({"label": label, "middle": x + 27, "columns": columns})
-    alt = "xG per 100 kept balls by metres gained, after 15 and after 30 seconds. " + " ".join(
-        f"{g['label']}: {g['columns'][0]['value']} and {g['columns'][1]['value']}." for g in groups
+    alt = (
+        "xG per 100 attacks without a loss by metres gained, after 15 and after 30 seconds. "
+        + " ".join(
+            f"{g['label']}: {g['columns'][0]['value']} and {g['columns'][1]['value']}."
+            for g in groups
+        )
     )
     return {"groups": groups, "base": base, "alt": alt}
 
@@ -336,10 +357,11 @@ TEMPLATE = """<!doctype html>
     body { font-size: 12.5px; line-height: 1.35; }
     main { max-width: none; padding: 0; }
     h1 { font-size: 21px; margin-bottom: 8px; }
-    h2 { font-size: 15px; margin: 13px 0 5px; }
+    h2 { font-size: 15px; margin: 10px 0 4px; }
+    p { margin-bottom: 5px; }
     .answer { font-size: 14px; }
-    svg { max-width: 290px; }
-    .chart svg { max-width: 360px; }
+    svg { max-width: 262px; }
+    .chart svg { max-width: 310px; }
     .figures { grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
     .figure b { font-size: 23px; }
     .figure p, .note { font-size: 11px; }
@@ -378,8 +400,8 @@ TEMPLATE = """<!doctype html>
     <div class="figure"><b>{{ average.total_15 }} m</b>
       <p>total</p></div>
     <div class="figure"><b>{{ long.xg_30 }} <small>vs.</small> {{ back.xg_30 }}</b>
-      <p>{{ xg }}, within 30 s per 100 kept balls: after gains of over 20 m vs. no forward
-        gain</p></div>
+      <p>expected goals (xG) from 100 attacks: when he moved the ball over 20 m forward vs. not
+        forward at all</p></div>
   </div>
   <p class="answer">{{ answer_repeat }} {{ answer }}</p>
 </header>
@@ -387,10 +409,12 @@ TEMPLATE = """<!doctype html>
 <section>
   <h2>What we counted</h2>
   <p>We followed every ball central midfielders received in the first 70 metres.</p>
+  <p>Own metres come from his own pass or carry; teammates&#8217; metres are what they add next,
+    before the opponent wins the ball.</p>
   <figure>
     <svg viewBox="0 0 340 232" role="img" aria-label="Drawing of a pitch. A midfielder receives
-      the ball near the own box and passes it to the halfway line: direct metres. A teammate
-      runs on with it: indirect metres. A clock shows 15 seconds from receiving the ball.">
+      the ball near the own box and passes it to the halfway line: own metres. A teammate
+      runs on with it: teammates' metres. A clock shows 15 seconds from receiving the ball.">
       <g fill="none" stroke="#b9b8b1" stroke-width="1.5">
         <rect x="6" y="6" width="328" height="180"/>
         <line x1="170" y1="6" x2="170" y2="186"/>
@@ -407,8 +431,8 @@ TEMPLATE = """<!doctype html>
       <circle cx="258" cy="65" r="8" fill="#fff" stroke="#1f63b5" stroke-width="3"/>
       <g fill="#1f1f1e" text-anchor="middle">
         <text x="100" y="149">receives</text>
-        <text x="100" y="82" font-weight="600">direct metres</text>
-        <text x="234" y="121" font-weight="600">indirect metres</text>
+        <text x="100" y="82" font-weight="600">own metres</text>
+        <text x="226" y="135" font-weight="600">teammates&#8217; metres</text>
         <text x="244" y="43">teammate</text>
         <text x="92" y="175">attacking this way &#8594;</text>
       </g>
@@ -423,12 +447,14 @@ TEMPLATE = """<!doctype html>
 
 <section>
   <h2>Do metres bring chances?</h2>
+  <p>We looked at the 30 seconds after he got the ball and left out attacks where the ball was
+    lost. Expected goals (xG) is {{ xg }}.</p>
   <p>{{ chances }}</p>
   <figure class="chart">
     <div class="legend">
       <span><i class="key indirect"></i>Within 15 s</span>
       <span><i class="key direct"></i>Within 30 s</span>
-      <span>xG per 100 kept balls</span>
+      <span>xG per 100 attacks without a loss</span>
     </div>
     <svg viewBox="0 0 340 184" role="img" aria-label="{{ gains.alt }}">
       {% for group in gains.groups %}
@@ -459,8 +485,8 @@ TEMPLATE = """<!doctype html>
   <p>Players with more space can wait longer.</p>
   <figure class="release" role="img" aria-label="{{ release.alt }}">
     <div class="legend">
-      <span><i class="key direct"></i>Direct metres</span>
-      <span><i class="key indirect"></i>Indirect metres</span>
+      <span><i class="key direct"></i>Own metres</span>
+      <span><i class="key indirect"></i>Teammates&#8217; metres</span>
       <span>metres per reception with a pass, after 15 s</span>
     </div>
     <div class="row head">
@@ -527,8 +553,9 @@ TEMPLATE = """<!doctype html>
     compared. The lower group skips top-five clubs.</p>
   <div class="scroll">
   <table>
-    <tr><th>Player</th><th>Own m per reception</th><th>By pass, m</th><th>By carry, m</th>
-      <th>Team&shy;mates, m</th><th>xG, 30 s, per 100 kept</th><th>Losses per 100</th>
+    <tr><th>Player</th><th>Own metres per reception</th><th>By pass, m</th><th>By carry, m</th>
+      <th>Team&shy;mates&#8217; metres</th><th>xG, 30 s, per 100 attacks without a loss</th>
+      <th>Losses per 100</th>
       <th>Release, s</th></tr>
     <tr class="average"><td>League average</td>
       {% for value in average_row %}
@@ -603,7 +630,7 @@ def render(
     environment = Environment(autoescape=True, trim_blocks=True, lstrip_blocks=True)
     return environment.from_string(TEMPLATE).render(
         name=summary["name"],
-        answer=ANSWER_SPEED[speed],
+        answer=answer_speed(q2),
         answer_repeat=ANSWER_REPEAT[repeat],
         release_sentence=Markup(RELEASE[speed]),
         speed_xg=speed_xg(q2),
