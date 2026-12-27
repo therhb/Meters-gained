@@ -361,6 +361,7 @@ TEMPLATE = """<!doctype html>
     p { margin-bottom: 5px; }
     .answer { font-size: 14px; }
     svg { max-width: 262px; }
+    svg text { font-size: 14px; }
     .chart svg { max-width: 310px; }
     .figures { grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
     .figure b { font-size: 23px; }
@@ -400,8 +401,8 @@ TEMPLATE = """<!doctype html>
     <div class="figure"><b>{{ average.total_15 }} m</b>
       <p>total</p></div>
     <div class="figure"><b>{{ long.xg_30 }} <small>vs.</small> {{ back.xg_30 }}</b>
-      <p>expected goals (xG) from 100 attacks: when he moved the ball over 20 m forward vs. not
-        forward at all</p></div>
+      <p>expected goals (xG) from 100 attacks without a loss, within 30 s: when he moved the ball
+        over 20 m forward vs. not forward at all</p></div>
   </div>
   <p class="answer">{{ answer_repeat }} {{ answer }}</p>
 </header>
@@ -432,7 +433,7 @@ TEMPLATE = """<!doctype html>
       <g fill="#1f1f1e" text-anchor="middle">
         <text x="100" y="149">receives</text>
         <text x="100" y="82" font-weight="600">own metres</text>
-        <text x="226" y="135" font-weight="600">teammates&#8217; metres</text>
+        <text x="224" y="136" font-weight="600">teammates&#8217; metres</text>
         <text x="244" y="43">teammate</text>
         <text x="92" y="175">attacking this way &#8594;</text>
       </g>
@@ -447,8 +448,8 @@ TEMPLATE = """<!doctype html>
 
 <section>
   <h2>Do metres bring chances?</h2>
-  <p>We looked at the 30 seconds after he got the ball and left out attacks where the ball was
-    lost. Expected goals (xG) is {{ xg }}.</p>
+  <p>We looked at the 15 and 30 seconds after he got the ball and left out attacks where the
+    ball was lost. Expected goals (xG) is {{ xg }}.</p>
   <p>{{ chances }}</p>
   <figure class="chart">
     <div class="legend">

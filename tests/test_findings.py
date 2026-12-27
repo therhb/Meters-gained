@@ -201,6 +201,15 @@ def test_the_speed_answer_follows_the_verdicts(speed, xg, sentence):
     check_language(findings.render(*made_up))
 
 
+def test_the_time_windows_and_the_fourth_figure_are_worded_as_agreed():
+    text = " ".join(Page(findings.render(*results())).paragraphs)
+    assert "We looked at the 15 and 30 seconds after he got the ball" in text
+    assert (
+        "expected goals (xG) from 100 attacks without a loss, within 30 s: when he moved the "
+        "ball over 20 m forward vs. not forward at all"
+    ) in text
+
+
 def test_sections_come_in_order_and_the_page_is_self_contained():
     html = findings.render(*results())
     headings = re.findall(r"<h[12]>(.*?)</h[12]>", html)
