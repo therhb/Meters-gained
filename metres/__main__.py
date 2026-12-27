@@ -3,7 +3,7 @@ import os
 import sys
 from pathlib import Path
 
-from metres import load
+from metres import ai, load, metric
 
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 
@@ -23,11 +23,20 @@ def main(argv: list[str] | None = None) -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     load_parser = commands.add_parser("load", help="download and load the leagues")
     load_parser.add_argument("--league", help="one league from leagues.toml")
+    run_parser = commands.add_parser("run", help="Q1 to Q4 for one league")
+    run_parser.add_argument("--league", required=True, help="one league from leagues.toml")
+    ai_parser = commands.add_parser("ai", help="optional AI step")
+    ai_parser.add_argument("action", choices=["propose"])
     args = parser.parse_args(argv)
 
     read_env_file()
     try:
-        print(load.run(args.league))
+        if args.command == "load":
+            print(load.run(args.league))
+        elif args.command == "run":
+            print(metric.run(args.league))
+        else:
+            print(ai.propose())
     except load.LoadError as error:
         sys.exit(str(error))
 
