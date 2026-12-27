@@ -1,0 +1,11 @@
+[premier-league]
+name = "Premier League 2015/16"
+competition_id = 2
+season_id = 27
+role = "dev"
+
+[la-liga]
+name = "La Liga 2015/16"
+competition_id = 11
+season_id = 27
+role = "holdout"

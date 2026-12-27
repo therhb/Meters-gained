@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "metres-gained"
+version = "0.1.0"
+description = "How many metres does a central midfielder gain for his team?"
+requires-python = ">=3.12"
+dependencies = [
+  "SQLAlchemy>=2.0",
+  "psycopg[binary]>=3.1",
+  "pandas>=2.2",
+  "scipy>=1.12",
+  "matplotlib>=3.8",
+  "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+ai = ["anthropic"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.setuptools]
+packages = ["metres"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
