@@ -167,7 +167,6 @@ def test_speed_and_repeat_variants_render_within_the_rules(speed, repeat, disagr
     check_language(html)
     assert findings.SPEED_METRES[speed] in " ".join(Page(html).paragraphs)
     assert ("Who stands out" in html) == (repeat != "not repeatable")
-    assert ("should not be used to choose players" in html) == (repeat == "not repeatable")
     assert ("Take care" in html) == disagree
 
 
@@ -236,8 +235,6 @@ def test_sections_come_in_order_and_the_page_is_self_contained():
         "Does it matter how fast they play?",
         "Do players repeat it?",
         "Who stands out",
-        "What this means",
-        "What this does not tell you",
     ]
     assert "<title>Key findings</title>" in html
     assert "<script" not in html and "<link" not in html

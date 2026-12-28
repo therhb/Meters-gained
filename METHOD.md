@@ -133,13 +133,10 @@ xG per player (correlation between halves 0.04 after 15 s, 0.18 after 30 s) and 
 
 ## Limitations
 
-- One old season in two leagues.
 - Every pitch is scaled to 105 x 68 m because the source gives no real pitch sizes.
-- No running, age or tracking data.
 - Between two events the ball is assumed to move in a straight line.
 - Where a failed pass ended is only a stand-in for its target: an intercepted pass was often meant to go further.
 - Timestamps come from video tagging, so differences of 0.1 s are noise.
-- The traits describe a style, not quality.
 - Receptions in the final third are left out.
 - Line-breaking passes and defensive work are not measured.
 - The quality of the passing options is not visible in these data.

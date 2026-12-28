@@ -90,14 +90,6 @@ LOST_BALL = {
     "{back} in 100 not sent forward; we cannot tell these apart.",
 }
 CHANCES_WORD = {"higher": "clearly more", "lower": "clearly less", NO_DIFFERENCE: "we cannot tell"}
-USE = {
-    "repeatable": "Use these figures to choose whom to watch on video. Judge options and "
-    "decisions there.",
-    "weak signal": "Use these figures only as a loose first list for video. Let the video "
-    "decide who really moves the ball forward.",
-    "not repeatable": "Own metres should not be used to choose players. Judge how a "
-    "midfielder moves the ball on video.",
-}
 
 
 def whole(value: float) -> str:
@@ -380,7 +372,6 @@ TEMPLATE = """<!doctype html>
             font-size: 14px; }
   .credit img { display: block; width: 180px; height: auto; margin-bottom: 8px; }
   @media (min-width: 700px) {
-    .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
     .figures { grid-template-columns: repeat(4, 1fr); }
   }
   @media print {
@@ -410,7 +401,6 @@ TEMPLATE = """<!doctype html>
     .track .ring { width: 14px; height: 14px; margin-left: -7px; }
     .track .axis, .track .join { top: 6px; }
     .track .dot { top: 3px; }
-    .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
     .new-page { break-before: page; }
     .new-page h2 { margin-top: 0; }
     section, figure, table, tr { break-inside: avoid; }
@@ -617,17 +607,6 @@ TEMPLATE = """<!doctype html>
 </section>
 {% endif %}
 
-<div class="pair">
-  <section>
-    <h2>What this means</h2>
-    <p>{{ use }}</p>
-  </section>
-  <section>
-    <h2>What this does not tell you</h2>
-    <p>It shows style, not quality. One season, no running data.</p>
-  </section>
-</div>
-
 <footer class="credit">
   <img src="{{ logo }}" alt="StatsBomb">
   <p>Data: StatsBomb Open Data. <a href="{{ method_url }}">Method</a></p>
@@ -688,7 +667,6 @@ def render(
         pdf_name=pdf_name,
         players_url=f"{REPO_URL}results/{league}_players.csv",
         disagreement=bool(q3["disagreements"]),
-        use=USE[repeat],
         logo=f"data:image/svg+xml;base64,{logo}",
         method_url=METHOD_URL,
     )
