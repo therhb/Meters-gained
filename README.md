@@ -2,7 +2,7 @@
 
 How many metres does a central midfielder gain for his team, in what way, and does it matter how fast he plays the ball?
 
-**For scouting.** The project describes how a midfielder moves the ball forward and checks whether he repeats it.
+The project describes how a midfielder moves the ball forward and checks whether he repeats it.
 
 **[Key findings: one page, no statistics needed](https://therhb.github.io/Meters-gained/)** (also as a [PDF](docs/key-findings.pdf))
 
